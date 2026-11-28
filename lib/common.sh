@@ -127,11 +127,9 @@ omg_config_set() {   # updates the key in place (keeps line order: re-runs chang
   local cur='' new
   [ -f "$OMG_HOME/config" ] && { cur=$(cat "$OMG_HOME/config"; printf x); cur=${cur%x}; }
   if printf '%s' "$cur" | grep -q "^$1="; then
-    new=$(printf '%s' "$cur" | awk -v k="$1" -v v="$2" 'BEGIN { FS = OFS = "=" } $1 == k { print k "=" v; next } { print }')$'
-'
+    new=$(printf '%s' "$cur" | awk -v k="$1" -v v="$2" 'BEGIN { FS = OFS = "=" } $1 == k { print k "=" v; next } { print }')$'\n'
   else
-    new="$cur$1=$2"$'
-'
+    new="$cur$1=$2"$'\n'
   fi
   omg_write "$OMG_HOME/config" "$new"
 }
