@@ -23,6 +23,7 @@ style = "fg:#1a1b26 bg:#7aa2f7"
 format = "[ $path$read_only ]($style)"
 read_only = " "
 truncation_length = 3
+use_os_path_sep = false     # starship is a Windows exe: show / like the shell does
 truncation_symbol = "…/"
 
 [git_branch]
