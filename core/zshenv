@@ -1,0 +1,8 @@
+# core/zshenv: sourced by the marked block in ~/.zshenv (every zsh, even scripts).
+# Our zsh lives in $OMG_HOME/zsh, not in the Git folder, so point its module and
+# function paths there. Two stat calls; no forks.
+: ${OMG_HOME:=$HOME/.oh-my-gitbash}
+if [[ ! -d /usr/lib/zsh/$ZSH_VERSION && -d $OMG_HOME/zsh/usr/lib/zsh/$ZSH_VERSION ]]; then
+  module_path=($OMG_HOME/zsh/usr/lib/zsh/$ZSH_VERSION $module_path)
+  fpath=(${fpath//#\/usr\/share\/zsh/$OMG_HOME/zsh/usr/share/zsh})
+fi

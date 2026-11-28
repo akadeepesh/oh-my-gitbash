@@ -1,0 +1,149 @@
+# core/zshrc: oh-my-gitbash for zsh. Sourced by the marked block in ~/.zshrc.
+# No framework: just the pieces, each chosen for Git Bash's costs (a fork is ~10 ms,
+# a native exe ~25 ms). Startup forks nothing once caches exist; the prompt starts
+# one process (starship).
+
+: ${OMG_HOME:=$HOME/.oh-my-gitbash}
+OMG_SRC=$OMG_HOME/src
+export OMG_IN_ZSH=1          # so a bash started from here doesn't exec zsh again
+
+# MSYS2's zsh loads zle lazily; add-zle-hook-widget (used by plugins) silently does
+# nothing until it's loaded. datetime gives $EPOCHREALTIME (no `starship time` calls).
+zmodload zsh/zle zsh/datetime zsh/parameter zsh/complist 2>/dev/null
+
+path=($OMG_SRC/bin $OMG_HOME/bin $path)
+typeset -U path
+export STARSHIP_CONFIG=$OMG_HOME/starship.toml
+
+# ---- history: big, shared between tabs, no dupes ----------------------------------
+HISTFILE=${HISTFILE:-$HOME/.zsh_history}
+HISTSIZE=100000
+SAVEHIST=100000
+setopt share_history extended_history hist_ignore_all_dups hist_ignore_space \
+       hist_reduce_blanks hist_verify
+setopt auto_cd auto_pushd pushd_ignore_dups interactive_comments no_beep
+WORDCHARS=${WORDCHARS//[\/.-]}     # Ctrl+W / Ctrl+Backspace stop at / . -
+
+# ---- completion -------------------------------------------------------------------
+# compaudit (the security check compinit runs) stats every fpath dir; on NTFS that's
+# slow, so rebuild the dump once a day and use it as-is (-C) otherwise.
+autoload -Uz compinit
+_omg_dump=$OMG_HOME/cache/zcompdump-$ZSH_VERSION
+[[ -d $OMG_HOME/cache ]] || mkdir -p $OMG_HOME/cache
+_omg_old=($_omg_dump(N.mh+24))       # glob qualifier: the dump, if older than 24 h
+if (( $#_omg_old )) || [[ ! -s $_omg_dump ]]; then
+  compinit -i -d $_omg_dump
+else
+  compinit -C -d $_omg_dump
+fi
+unset _omg_dump _omg_old
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'   # case-insensitive
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path $OMG_HOME/cache/zcompcache
+
+# ---- keys (Windows Terminal, mintty and VS Code send the same sequences) ----------
+bindkey -e
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search   '^[OA' up-line-or-beginning-search     # Up: prefix search
+bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+bindkey '^[[H' beginning-of-line '^[[1~' beginning-of-line '^[OH' beginning-of-line  # Home
+bindkey '^[[F' end-of-line '^[[4~' end-of-line '^[OF' end-of-line                    # End
+bindkey '^[[3~' delete-char                                                          # Delete
+bindkey '^[[1;5D' backward-word '^[[1;5C' forward-word                               # Ctrl+arrows
+bindkey '^H' backward-kill-word                                                      # Ctrl+Backspace
+bindkey '^[[Z' reverse-menu-complete                                                 # Shift+Tab
+
+alias ls='ls -F --color=auto --show-control-chars'
+alias ll='ls -alh'
+alias la='ls -A'
+alias grep='grep --color=auto'
+
+# _omg_init NAME EXE ARGS...: source `EXE ARGS` output, cached until EXE changes.
+_omg_init() {
+  local name=$1 exe=$2 f=$OMG_HOME/cache/$1
+  shift 2
+  if [[ ! -s $f || $exe -nt $f ]]; then
+    $exe "$@" >| $f 2>/dev/null || { rm -f $f; return 1 }
+  fi
+  source $f
+}
+
+# ---- prompt: starship, one process per prompt ------------------------------------
+# Our own hook instead of `starship init zsh`: that one also starts a second starship
+# for RPROMPT on every prompt (our themes don't use a right prompt).
+#
+# Big-repo mode: each prompt is timed. If starship takes longer than OMG_SLOW_GIT_MS
+# (300) in a git repo, that's `git status` on a big tree; the repo is remembered (in
+# $OMG_HOME/cache/slow-repos) and gets a config without git_status: branch only, fast.
+# Turn it off with OMG_FAST_GIT=0; forget a repo by deleting its line from that file.
+if (( $+commands[starship] )); then
+  export STARSHIP_SHELL=zsh STARSHIP_SESSION_KEY=$RANDOM$RANDOM$RANDOM
+  typeset -gA _omg_slow
+  if [[ -r $OMG_HOME/cache/slow-repos ]]; then
+    for _omg_r in "${(@f)$(<$OMG_HOME/cache/slow-repos)}"; do _omg_slow[$_omg_r]=1; done
+    unset _omg_r
+  fi
+  _omg_repo_root() {      # REPLY=repo root or '', by walking up: no git process
+    local d=$PWD
+    REPLY=
+    while :; do
+      [[ -e $d/.git ]] && { REPLY=${d:-/}; return }
+      [[ -z $d ]] && return
+      d=${d%/*}
+    done
+  }
+  _omg_preexec() { _omg_t0=$EPOCHREALTIME }
+  _omg_precmd() {
+    local st=$? ps="${pipestatus[*]}" dur= cfg=$STARSHIP_CONFIG t0 ms
+    if [[ -n ${_omg_t0-} ]]; then dur=$(( int((EPOCHREALTIME - _omg_t0) * 1000) )); _omg_t0=; fi
+    _omg_repo_root
+    [[ -n $REPLY && -n ${_omg_slow[$REPLY]-} && -f $OMG_HOME/starship-fast.toml &&
+       $STARSHIP_CONFIG == $OMG_HOME/starship.toml ]] && cfg=$OMG_HOME/starship-fast.toml
+    t0=$EPOCHREALTIME
+    PROMPT=$(STARSHIP_CONFIG=$cfg $commands[starship] prompt --terminal-width=$COLUMNS \
+      --keymap=${KEYMAP:-} --status=$st --pipestatus=$ps --cmd-duration=$dur --jobs=${#jobstates})
+    ms=$(( int((EPOCHREALTIME - t0) * 1000) ))
+    if [[ -n $REPLY && $cfg == $OMG_HOME/starship.toml && ${OMG_FAST_GIT:-1} != 0 ]] &&
+       (( ms > ${OMG_SLOW_GIT_MS:-300} )); then
+      _omg_slow[$REPLY]=1
+      print -r -- $REPLY >>$OMG_HOME/cache/slow-repos
+      print -P "%F{8}oh-my-gitbash: prompt took ${ms} ms here (big repo); showing the branch without status in $REPLY from now on. Undo: OMG_FAST_GIT=0, or remove it from $OMG_HOME/cache/slow-repos%f"
+    fi
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook preexec _omg_preexec
+  add-zsh-hook precmd _omg_precmd
+  PROMPT2='%F{8}… %f'
+fi
+
+# ---- tools, if installed ----------------------------------------------------------
+(( $+commands[fzf] )) && _omg_init fzf.zsh $commands[fzf] --zsh     # Ctrl+R, Ctrl+T, Alt+C
+if (( $+commands[zoxide] )) && _omg_init zoxide.zsh $commands[zoxide] init zsh; then
+  # zoxide on Git Bash passes the literal "\builtin pwd -L" to cygpath; and drive
+  # paths convert without forking cygpath.
+  __zoxide_pwd() {
+    case $PWD in
+      /[a-zA-Z])   print -r -- "${PWD[2]}:\\" ;;
+      /[a-zA-Z]/*) print -r -- "${PWD[2]}:${${PWD[3,-1]}//\//\\}" ;;
+      *)           cygpath -w -- $PWD ;;
+    esac
+  }
+fi
+
+source $OMG_SRC/core/omg-function.sh
+
+# ---- plugins (last: syntax highlighting wraps every widget defined before it) -------
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=100
+ZSH_AUTOSUGGEST_STRATEGY=(history)      # the completion strategy forks a zpty per key
+ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
+ZSH_HIGHLIGHT_MAXLENGTH=300
+[[ -r $OMG_HOME/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+  source $OMG_HOME/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -r $OMG_HOME/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+  source $OMG_HOME/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
