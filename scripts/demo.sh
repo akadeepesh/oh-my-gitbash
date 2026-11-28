@@ -24,7 +24,7 @@ run() { type_out "$*"; eval "$*"; sleep "${PAUSE:-1.5}"; }
 
 if [ "$part" = all ] || [ "$part" = install ]; then
   clear
-  run 'curl -fsSL https://raw.githubusercontent.com/OWNER/oh-my-gitbash/main/install.sh | bash -s -- --dry-run | head -40'
+  run 'curl -fsSL https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/install.sh | bash -s -- --dry-run | head -40'
 fi
 if [ "$part" = all ] || [ "$part" = themes ]; then
   clear

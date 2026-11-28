@@ -290,7 +290,7 @@ cmd_update() {
   if [ -d "$src/.git" ]; then
     info "Updating $src"; git -C "$src" pull --ff-only || die "update failed"
   else
-    local url; url=$(omg_config_get source "${OMG_REPO:-https://github.com/OWNER/oh-my-gitbash}")
+    local url; url=$(omg_config_get source "${OMG_REPO:-https://github.com/akadeepesh/oh-my-gitbash}")
     info "Downloading the latest oh-my-gitbash from $url"
     local tmp; tmp=$(mktemp -d)
     curl -fsSL "$url/archive/refs/heads/main.tar.gz" | tar -xzf - -C "$tmp" --strip-components=1 || { rm -rf "$tmp"; die "download failed"; }

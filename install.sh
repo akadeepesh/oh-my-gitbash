@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # install.sh: zsh + themes for Git Bash, in one command.
 #
-#   curl -fsSL https://raw.githubusercontent.com/OWNER/oh-my-gitbash/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --dry-run          # see every change first
 #   curl -fsSL .../install.sh | bash -s -- --shell bash --theme minimal
 #
@@ -14,7 +14,7 @@
 
 main() {
   set -u
-  local repo=${OMG_REPO:-https://github.com/OWNER/oh-my-gitbash}
+  local repo=${OMG_REPO:-https://github.com/akadeepesh/oh-my-gitbash}
   local ref=${OMG_REF:-main}
   local home=${OMG_HOME:-$HOME/.oh-my-gitbash}
 
