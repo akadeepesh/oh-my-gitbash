@@ -43,7 +43,7 @@ omg_wt_apply() {
       warn "$f failed validation after writing; restored it"
       continue
     fi
-    dry || ok "Windows Terminal: profile '$OMG_WT_PROFILE_NAME' + scheme ($(basename "$(dirname "$(dirname "$f")")"))"
+    dry || ok "$(omg_wt_label "$f"): profile '$OMG_WT_PROFILE_NAME' and colour scheme"
   done <<<"$OMG_WT_SETTINGS"
   rm -f "$scheme_f" "$profile_f" "$cand"
 }

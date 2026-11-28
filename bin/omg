@@ -205,7 +205,6 @@ cmd_theme() {
       [ "$(omg_config_get wt yes)" = no ] && OMG_WT_SETTINGS=''
       omg_theme_apply "$1" "$([ "$(omg_config_get wt yes)" = no ] && echo 1 || echo 0)"
       ok "Theme '$1' applied: prompt now, terminal colours on the next tab"
-      [ -n "$OMG_BACKUP_DIR" ] && say "  Backups: $OMG_BACKUP_DIR"
       ;;
     preview)
       # The shell function in core/omg-function.sh handles this in-process.

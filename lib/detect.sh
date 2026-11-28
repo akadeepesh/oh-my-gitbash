@@ -104,7 +104,7 @@ omg_detect_report() {
   say "  MSYS runtime     $OMG_MSYS_RUNTIME"
   say "  Git folder       $([ "$OMG_GIT_WRITABLE" = 1 ] && echo 'writable' || echo 'read-only (fine: we install zsh in your home)')"
   if [ -n "$OMG_WT_SETTINGS" ]; then
-    while IFS= read -r p; do say "  Windows Terminal $p"; done <<<"$OMG_WT_SETTINGS"
+    while IFS= read -r p; do say "  Terminal         $(omg_wt_label "$p")"; done <<<"$OMG_WT_SETTINGS"
   else
     say "  Windows Terminal not found"
   fi

@@ -12,17 +12,22 @@ OMG_YES=${OMG_YES:-0}
 OMG_MARK_BEGIN='# >>> oh-my-gitbash >>>'
 OMG_MARK_END='# <<< oh-my-gitbash <<<'
 
-if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+# Colours on a terminal; CLICOLOR_FORCE=1 forces them (e.g. scripts/record.sh), NO_COLOR turns them off.
+omg_color() { { [ -t 1 ] || [ -n "${CLICOLOR_FORCE:-}" ]; } && [ -z "${NO_COLOR:-}" ]; }
+if omg_color; then
   _c_b=$'\e[1m' _c_dim=$'\e[2m' _c_red=$'\e[31m' _c_grn=$'\e[32m' _c_yel=$'\e[33m' _c_blu=$'\e[34m' _c_off=$'\e[0m'
 else
   _c_b='' _c_dim='' _c_red='' _c_grn='' _c_yel='' _c_blu='' _c_off=''
 fi
 
-say()  { printf '%s\n' "$*"; }
-info() { printf '%s==>%s %s\n' "$_c_blu$_c_b" "$_c_off" "$*"; }
-ok()   { printf ' %s✓%s %s\n' "$_c_grn" "$_c_off" "$*"; }
-warn() { printf ' %s!%s %s\n' "$_c_yel" "$_c_off" "$*" >&2; }
-err()  { printf '%serror:%s %s\n' "$_c_red$_c_b" "$_c_off" "$*" >&2; }
+# Messages show paths under HOME as ~/... (shorter, and no username in screenshots).
+# _tilde MSG...: sets _m.
+_tilde() { _m="$*"; [ -n "${HOME:-}" ] && [ "$HOME" != / ] && _m=${_m//"$HOME"\//\~/}; }
+say()  { _tilde "$@"; printf '%s\n' "$_m"; }
+info() { _tilde "$@"; printf '%s==>%s %s\n' "$_c_blu$_c_b" "$_c_off" "$_m"; }
+ok()   { _tilde "$@"; printf ' %s✓%s %s\n' "$_c_grn" "$_c_off" "$_m"; }
+warn() { _tilde "$@"; printf ' %s!%s %s\n' "$_c_yel" "$_c_off" "$_m" >&2; }
+err()  { _tilde "$@"; printf '%serror:%s %s\n' "$_c_red$_c_b" "$_c_off" "$_m" >&2; }
 die()  { err "$*"; exit 1; }
 dry()  { [ "$OMG_DRY_RUN" = 1 ]; }
 
@@ -67,6 +72,7 @@ omg_write() {
   tmp="$f.omg-tmp.$$"
   printf '%s' "$new" >"$tmp" && mv -f "$tmp" "$f"   # atomic on the same volume
   OMG_CHANGED=$(( ${OMG_CHANGED:-0} + 1 ))
+  case $f in "$OMG_HOME"/*|*/settings.json) ;; *) ok "$f" ;; esac   # WT reports itself
 }
 
 # omg_write_from FILE SRC: like omg_write, with SRC's exact bytes as the content.
@@ -149,4 +155,13 @@ omg_download() {
     fi
   fi
   mv -f "$dest.part" "$dest"
+}
+
+# omg_wt_label SETTINGS_PATH: which Windows Terminal a settings.json belongs to.
+omg_wt_label() {
+  case $1 in
+    *WindowsTerminalPreview_*) printf 'Windows Terminal Preview' ;;
+    */Packages/Microsoft.WindowsTerminal_*) printf 'Windows Terminal' ;;
+    *) printf 'Windows Terminal (unpackaged)' ;;
+  esac
 }

@@ -29,7 +29,7 @@ omg_plugins_install() {
       rm -rf "$dir.new"; die "couldn't fetch $name from $url"
     fi
   done
-  ok "zsh plugins ready"
+  dry || ok "zsh plugins ready"
 }
 
 omg_starship_install() {

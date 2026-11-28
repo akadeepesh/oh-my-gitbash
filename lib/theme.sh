@@ -29,7 +29,7 @@ omg_theme_list() {
   for n in $(omg_theme_names); do
     d=$(omg_theme_dir "$n")
     printf '%s %-12s ' "$([ "$n" = "$cur" ] && echo '*' || echo ' ')" "$n"
-    if [ -t 1 ]; then for c in $(omg_theme_conf "$d" swatch); do _swatch "$c"; done; printf ' '; fi
+    if omg_color; then for c in $(omg_theme_conf "$d" swatch); do _swatch "$c"; done; printf ' '; fi
     printf '%s%s\n' "$(omg_theme_conf "$d" description)" \
       "$([ "$(omg_theme_conf "$d" nerd_font)" = yes ] && echo ' (needs a Nerd Font)')"
   done
