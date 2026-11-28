@@ -105,7 +105,7 @@ if (( $+commands[starship] )); then
     if [[ -n ${_omg_t0-} ]]; then (( d = (EPOCHREALTIME - _omg_t0) * 1000 )); dur=$d; _omg_t0=; fi
     _omg_repo_root
     [[ -n $REPLY && -n ${_omg_slow[$REPLY]-} && -f $OMG_HOME/starship-fast.toml &&
-       $STARSHIP_CONFIG == $OMG_HOME/starship.toml ]] && cfg=$OMG_HOME/starship-fast.toml
+       $STARSHIP_CONFIG == $OMG_HOME/starship.toml && ${OMG_FAST_GIT:-1} != 0 ]] && cfg=$OMG_HOME/starship-fast.toml
     t0=$EPOCHREALTIME
     PROMPT=$(STARSHIP_CONFIG=$cfg $commands[starship] prompt --terminal-width=$COLUMNS \
       --keymap=${KEYMAP:-} --status=$st --pipestatus=$ps --cmd-duration=$dur --jobs=${#jobstates})

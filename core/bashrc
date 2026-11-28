@@ -107,7 +107,7 @@ if _omg_which starship; then
     while IFS= read -r j; do [ -n "$j" ] && n=$((n + 1)); done <"$_omg_jobs_file"
     _omg_repo_root
     if [ -n "$REPLY" ] && [ -n "${_omg_slow[$REPLY]-}" ] && [ -f "$OMG_HOME/starship-fast.toml" ] &&
-       [ "$STARSHIP_CONFIG" = "$OMG_HOME/starship.toml" ]; then cfg=$OMG_HOME/starship-fast.toml; fi
+       [ "$STARSHIP_CONFIG" = "$OMG_HOME/starship.toml" ] && [ "${OMG_FAST_GIT:-1}" != 0 ]; then cfg=$OMG_HOME/starship-fast.toml; fi
     t0=${EPOCHREALTIME/[.,]/}
     PS1="$(STARSHIP_CONFIG=$cfg "$_omg_starship" prompt --terminal-width="$COLUMNS" --status="$st" \
           --pipestatus="$ps" --cmd-duration="$dur" --jobs="$n" --shlvl="$SHLVL")"
