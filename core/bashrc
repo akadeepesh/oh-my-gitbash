@@ -1,0 +1,142 @@
+# core/bashrc: oh-my-gitbash for bash. Sourced by the marked block at the TOP of
+# ~/.bashrc, so in zsh mode we hand over to zsh before the rest of ~/.bashrc runs.
+#
+# Everything here is chosen for Git Bash's costs: a fork is ~10 ms and starting a
+# native exe ~25 ms, so nothing below forks at startup once caches exist, and the prompt
+# starts exactly one process (starship).
+
+case $- in *i*) ;; *) return ;; esac
+: "${OMG_HOME:=$HOME/.oh-my-gitbash}"
+OMG_SRC=$OMG_HOME/src
+
+# Read settings without forking.
+_omg_shell=bash
+if [ -f "$OMG_HOME/config" ]; then
+  while IFS='=' read -r _k _v; do
+    [ "$_k" = shell ] && _omg_shell=$_v
+  done <"$OMG_HOME/config"
+  unset _k _v
+fi
+
+# ---- zsh mode: replace this bash with zsh -------------------------------------------
+# Skipped when: OMG_NO_ZSH is set (escape hatch: `OMG_NO_ZSH=1 bash`), we're already
+# inside a zsh session (bash run from zsh), stdin isn't a terminal, or bash was asked
+# to run a command (`bash -i -c '...'` must run it, not turn into a zsh session).
+_omg_zsh=$OMG_HOME/zsh/usr/bin/zsh.exe
+if [ "$_omg_shell" = zsh ] && [ -z "${OMG_NO_ZSH:-}" ] && [ -z "${OMG_IN_ZSH:-}" ] &&
+   [ -z "${BASH_EXECUTION_STRING:-}" ] && [ -t 0 ] && [ -x "$_omg_zsh" ]; then
+  # If Git for Windows was updated (new MSYS runtime), check once that zsh still runs
+  # before exec'ing it: a zsh that can't start would close the terminal window.
+  _omg_rt=''; read -r _omg_rt </proc/version 2>/dev/null
+  _omg_ok=''; [ -f "$OMG_HOME/zsh.ok" ] && read -r _omg_ok <"$OMG_HOME/zsh.ok"
+  if [ "$_omg_ok" != "$_omg_rt" ]; then
+    if "$_omg_zsh" -fc 'exit 0' </dev/null >/dev/null 2>&1; then
+      printf '%s\n' "$_omg_rt" >"$OMG_HOME/zsh.ok"; _omg_ok=$_omg_rt
+    else
+      printf 'oh-my-gitbash: zsh no longer starts (Git for Windows update?). Staying in bash; run: omg repair\n' >&2
+    fi
+  fi
+  if [ "$_omg_ok" = "$_omg_rt" ]; then
+    export SHELL=$_omg_zsh
+    exec "$_omg_zsh"
+  fi
+fi
+unset _omg_zsh _omg_rt _omg_ok _omg_shell
+
+# ---- bash lite mode -------------------------------------------------------------------
+case ":$PATH:" in *":$OMG_SRC/bin:"*) ;; *) PATH="$OMG_SRC/bin:$OMG_HOME/bin:$PATH" ;; esac
+export STARSHIP_CONFIG=$OMG_HOME/starship.toml
+
+HISTSIZE=50000
+HISTFILESIZE=100000
+HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend checkwinsize cdspell autocd globstar 2>/dev/null
+
+alias ls='ls -F --color=auto --show-control-chars'
+alias ll='ls -alh'
+alias la='ls -A'
+alias grep='grep --color=auto'
+
+# _omg_which NAME: path of NAME in $_omg_exe, without forking (unlike $(type -P NAME))
+_omg_which() { _omg_exe=''; hash "$1" 2>/dev/null && _omg_exe=${BASH_CMDS[$1]}; [ -n "$_omg_exe" ]; }
+
+# _omg_init NAME EXE ARGS...: source the output of `EXE ARGS`, cached in a file and
+# regenerated only when EXE is newer than the cache. Saves one fork+exec per tool.
+_omg_init() {
+  local name=$1 exe=$2 f
+  shift 2
+  f=$OMG_HOME/cache/$name
+  if [ ! -s "$f" ] || [ "$exe" -nt "$f" ]; then
+    [ -d "$OMG_HOME/cache" ] || mkdir -p "$OMG_HOME/cache"
+    "$exe" "$@" >"$f" 2>/dev/null || { rm -f "$f"; return 1; }
+  fi
+  . "$f"
+}
+
+# fzf: Ctrl+R history search, Ctrl+T files, Alt+C cd
+_omg_which fzf && _omg_init fzf.bash "$_omg_exe" --bash
+
+# Prompt: starship, one process per prompt (instead of three with `starship init bash`).
+# Duration comes from $EPOCHREALTIME, set in PS0 without a subshell.
+# Big-repo mode: same as core/zshrc (prompts slower than OMG_SLOW_GIT_MS in a repo
+# switch that repo to a config without git_status; list in $OMG_HOME/cache/slow-repos).
+if _omg_which starship; then
+  _omg_starship=$_omg_exe
+  export STARSHIP_SHELL=bash STARSHIP_SESSION_KEY=$RANDOM$RANDOM$RANDOM
+  _omg_jobs_file=${TMPDIR:-/tmp}/omg-jobs.$$
+  declare -gA _omg_slow
+  if [ -r "$OMG_HOME/cache/slow-repos" ]; then
+    while IFS= read -r _omg_r; do [ -n "$_omg_r" ] && _omg_slow[$_omg_r]=1; done <"$OMG_HOME/cache/slow-repos"
+    unset _omg_r
+  fi
+  _omg_repo_root() {     # REPLY=repo root or '', walking up: no git process
+    local d=$PWD
+    REPLY=
+    while :; do
+      [ -e "$d/.git" ] && { REPLY=${d:-/}; return; }
+      [ -z "$d" ] && return
+      d=${d%/*}
+    done
+  }
+  PS0='${_omg_nil:$((_omg_t0=${EPOCHREALTIME/[.,]/}/1000,0)):0}'"${PS0-}"
+  _omg_prompt() {
+    local st=$? ps="${PIPESTATUS[*]}" dur=0 n=0 j cfg=$STARSHIP_CONFIG t0 ms
+    history -a
+    if [ -n "${_omg_t0-}" ]; then dur=$(( ${EPOCHREALTIME/[.,]/}/1000 - _omg_t0 )); _omg_t0=; fi
+    jobs -p >"$_omg_jobs_file"
+    while IFS= read -r j; do [ -n "$j" ] && n=$((n + 1)); done <"$_omg_jobs_file"
+    _omg_repo_root
+    if [ -n "$REPLY" ] && [ -n "${_omg_slow[$REPLY]-}" ] && [ -f "$OMG_HOME/starship-fast.toml" ] &&
+       [ "$STARSHIP_CONFIG" = "$OMG_HOME/starship.toml" ]; then cfg=$OMG_HOME/starship-fast.toml; fi
+    t0=${EPOCHREALTIME/[.,]/}
+    PS1="$(STARSHIP_CONFIG=$cfg "$_omg_starship" prompt --terminal-width="$COLUMNS" --status="$st" \
+          --pipestatus="$ps" --cmd-duration="$dur" --jobs="$n" --shlvl="$SHLVL")"
+    ms=$(( (${EPOCHREALTIME/[.,]/} - t0) / 1000 ))
+    if [ -n "$REPLY" ] && [ "$cfg" = "$OMG_HOME/starship.toml" ] && [ "${OMG_FAST_GIT:-1}" != 0 ] &&
+       [ "$ms" -gt "${OMG_SLOW_GIT_MS:-300}" ]; then
+      _omg_slow[$REPLY]=1
+      printf '%s\n' "$REPLY" >>"$OMG_HOME/cache/slow-repos"
+      printf '\e[90moh-my-gitbash: prompt took %s ms here (big repo); showing the branch without status in %s from now on. Undo: OMG_FAST_GIT=0, or remove it from %s\e[0m\n' \
+        "$ms" "$REPLY" "$OMG_HOME/cache/slow-repos"
+    fi
+  }
+  PROMPT_COMMAND="_omg_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+fi
+
+# zoxide: `z part-of-path`, `zi` to pick. Must be set up after the prompt hook.
+if _omg_which zoxide && _omg_init zoxide.bash "$_omg_exe" init bash; then
+  # zoxide on Git Bash passes the literal string "\builtin pwd -L" to cygpath; and
+  # drive paths can be converted without forking cygpath at all.
+  __zoxide_pwd() {
+    local p=$PWD
+    case $p in
+      /[a-zA-Z]) printf '%s:\\\n' "${p:1:1}" ;;
+      /[a-zA-Z]/*) p=${p:3}; printf '%s:\\%s\n' "${PWD:1:1}" "${p//\//\\}" ;;
+      *) cygpath -w "$p" ;;
+    esac
+  }
+  __zoxide_oldpwd=$(__zoxide_pwd)
+fi
+unset _omg_exe
+
+. "$OMG_SRC/core/omg-function.sh"
