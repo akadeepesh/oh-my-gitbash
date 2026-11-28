@@ -248,8 +248,9 @@ cmd_doctor() {
   for f in .bashrc $([ "$shell" = zsh ] && echo .zshrc .zshenv) .inputrc; do
     grep -qxF "$OMG_MARK_BEGIN" "$HOME/$f" 2>/dev/null && ok "~/$f block present" || _bad "~/$f block missing: run omg repair"
   done
-  # double prompt setup: costs startup time and the last one wins
-  for f in .bashrc .zshrc; do
+  # double prompt setup: costs startup time and the last one wins. In zsh mode the rest
+  # of ~/.bashrc only runs in plain bash (OMG_NO_ZSH=1), so it's not a problem there.
+  for f in $([ "$shell" = bash ] && echo .bashrc) .zshrc; do
     [ -f "$HOME/$f" ] || continue
     if omg_block_strip "$HOME/$f" | grep -qE '^[^#]*(starship init|oh-my-posh init|oh-my-zsh\.sh|powerlevel10k)'; then
       _bad "~/$f also sets up a prompt outside our block (starship/oh-my-posh/OMZ/p10k): remove it to save startup time"
@@ -280,8 +281,10 @@ cmd_doctor() {
     t=$(_median_ms 5 "$z" -i -c exit)
     [ "$t" -le "$OMG_BUDGET_MS" ] && ok "zsh -i -c exit: $t ms" || _bad "zsh startup $t ms is over budget: run omg bench to see why"
   fi
-  t=$(OMG_NO_ZSH=1 _median_ms 5 bash -i -c exit)
-  [ "$t" -le "$OMG_BUDGET_MS" ] && ok "bash -i -c exit: $t ms" || _bad "bash startup $t ms is over budget"
+  if [ "$shell" = bash ]; then   # in zsh mode a new tab never runs the rest of ~/.bashrc
+    t=$(OMG_NO_ZSH=1 _median_ms 5 bash -i -c exit)
+    [ "$t" -le "$OMG_BUDGET_MS" ] && ok "bash -i -c exit: $t ms" || _bad "bash startup $t ms is over budget: run omg bench to see why"
+  fi
   echo
   if [ $problems = 0 ]; then ok "No problems found"; else warn "$problems problem(s). Most are fixed by: omg repair"; fi
   return $(( problems > 0 ))
