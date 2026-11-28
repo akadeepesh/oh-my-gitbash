@@ -1,0 +1,107 @@
+# latte: Catppuccin Latte, the light theme. soft-pills layout: each item a rounded pill on #ccd0da.
+# Needs a Nerd Font for the pill caps (U+E0B6 / U+E0B4) and icons.
+#
+# Speed: only the modules named in `format` run. A ( ... ) group renders only when a
+# module inside it has output, so empty pills disappear.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 500
+scan_timeout = 10
+
+format = """
+([](fg:#ccd0da)$directory[](fg:#ccd0da) )\
+([](fg:#ccd0da)$git_branch$git_state$git_status[](fg:#ccd0da) )\
+([](fg:#ccd0da)$nodejs$python$rust$golang$java$deno$bun$dotnet$php$ruby$lua$c[](fg:#ccd0da) )\
+([](fg:#ccd0da)$cmd_duration[](fg:#ccd0da) )\
+([](fg:#ccd0da)$status[](fg:#ccd0da))
+$character"""
+
+[directory]
+style = "fg:#fe640b bg:#ccd0da"
+format = "[ $path$read_only]($style)"
+read_only = " "
+truncation_length = 3
+use_os_path_sep = false     # starship is a Windows exe: show / like the shell does
+truncation_symbol = "…/"
+
+[git_branch]
+style = "fg:#40a02b bg:#ccd0da"
+format = "[ $symbol$branch]($style)"
+symbol = " "
+
+[git_state]
+style = "fg:#40a02b bg:#ccd0da"
+format = "[ $state( $progress_current/$progress_total)]($style)"
+
+[git_status]
+style = "fg:#40a02b bg:#ccd0da"
+format = "([ $all_status$ahead_behind]($style))"
+ignore_submodules = true
+
+[nodejs]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[python]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)( \\($virtualenv\\))]($style)"
+symbol = " "
+
+[rust]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[golang]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[java]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[deno]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+
+[bun]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+
+[dotnet]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+
+[php]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+
+[ruby]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+
+[lua]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+
+[c]
+style = "fg:#04a5e5 bg:#ccd0da"
+format = "[ $symbol($version)]($style)"
+
+[cmd_duration]
+min_time = 2000
+style = "fg:#df8e1d bg:#ccd0da"
+format = "[  $duration]($style)"
+
+[status]
+disabled = false
+style = "fg:#d20f39 bg:#ccd0da"
+format = "[  $status]($style)"
+
+[character]
+success_symbol = "[❯](bold fg:#8839ef)"
+error_symbol = "[❯](bold fg:#d20f39)"
