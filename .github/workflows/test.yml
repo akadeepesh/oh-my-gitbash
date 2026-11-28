@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash     # Git Bash on Windows runners
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versions
+        run: |
+          git --version
+          bash --version | head -1
+          cygpath -w /
+
+      - name: Syntax
+        run: |
+          for f in install.sh bin/omg lib/*.sh core/bashrc core/omg-function.sh tests/run.sh bench/bench.sh scripts/demo.sh; do
+            bash -n "$f"
+          done
+          perl -c lib/wt.pl
+
+      - name: Tests
+        env:
+          OMG_TEST_DIR: ${{ runner.temp }}/omg-test
+          # CI runners are slower and noisier than a desktop; the 400 ms budget is for
+          # the reference machine (bench/RESULTS.md).
+          OMG_BUDGET_MS: "1500"
+        run: bash tests/run.sh
