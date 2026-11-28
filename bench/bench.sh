@@ -88,6 +88,7 @@ source $ZSH/oh-my-zsh.sh'"$p10k_tail"
 
 add b_omg     "bash: oh-my-gitbash lite mode (installed)" bash "OMG_NO_ZSH=1 OMG_HOME='$OMGH'; . '$OMGH/src/core/bashrc'"
 add z_omg     "zsh: oh-my-gitbash (installed)"          zsh "OMG_HOME='$OMGH'; source '$OMGH/src/core/zshenv'; source '$OMGH/src/core/zshrc'"
+add z_omgfull "zsh: oh-my-gitbash, big-repo mode off"   zsh "OMG_FAST_GIT=0 OMG_HOME='$OMGH'; source '$OMGH/src/core/zshenv'; source '$OMGH/src/core/zshrc'"
 
 all="b_plain b_stock b_star b_lean b_omp b_current z_plain z_core z_star z_lean z_p10k z_omp z_omz z_omzp10k"
 CASES=${CASES:-$all}
