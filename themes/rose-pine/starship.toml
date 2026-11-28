@@ -1,0 +1,115 @@
+# rose-pine: Rose Pine. One line, words instead of icons ("on", "via", "took"), plain
+# ASCII symbols: works with any font, like minimal, but in colour.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 500
+scan_timeout = 10
+
+format = """
+$directory( [on](fg:#6e6a86) $git_branch$git_state$git_status)( [via](fg:#6e6a86) $nodejs$python$rust$golang$java$deno$bun$dotnet$php$ruby$lua$c)( [took](fg:#6e6a86) $cmd_duration)( $status) $character"""
+
+[directory]
+style = "bold fg:#ebbcba"
+format = "[$path$read_only]($style)"
+read_only = " (ro)"
+truncation_length = 3
+use_os_path_sep = false     # starship is a Windows exe: show / like the shell does
+truncation_symbol = ".../"
+
+[git_branch]
+style = "fg:#c4a7e7"
+format = "[$branch]($style)"
+
+[git_state]
+style = "fg:#f6c177"
+format = " [$state( $progress_current/$progress_total)]($style)"
+
+[git_status]
+style = "fg:#f6c177"
+format = "( [$all_status$ahead_behind]($style))"
+ignore_submodules = true
+ahead = ">"
+behind = "<"
+diverged = "<>"
+conflicted = "="
+untracked = "?"
+stashed = "$"
+modified = "!"
+staged = "+"
+renamed = "r"
+deleted = "x"
+
+[nodejs]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "node "
+
+[python]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "py "
+
+[rust]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "rs "
+
+[golang]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "go "
+
+[java]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "java "
+
+[deno]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "deno "
+
+[bun]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "bun "
+
+[dotnet]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = ".NET "
+
+[php]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "php "
+
+[ruby]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "rb "
+
+[lua]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "lua "
+
+[c]
+style = "fg:#9ccfd8"
+format = "[$symbol($version)]($style)"
+symbol = "C "
+
+[cmd_duration]
+min_time = 2000
+style = "fg:#f6c177"
+format = "[$duration]($style)"
+
+[status]
+disabled = false
+style = "fg:#eb6f92"
+format = "[x $status]($style)"
+
+[character]
+success_symbol = "[›](bold fg:#9ccfd8)"   # U+203A: in every Windows font
+error_symbol = "[›](bold fg:#eb6f92)"
