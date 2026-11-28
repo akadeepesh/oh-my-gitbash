@@ -61,15 +61,13 @@ for ch in ${(s::)word}; do
   dbg key
 done
 tk1=$EPOCHREALTIME
-zpty -w -n omg $'
-'                                  # Enter: run it
+zpty -w -n omg $''                                  # Enter: run it
 read_until "${(b)mark}" || exit 3
 
 # Prompts: Enter on an empty line, N times (hooks + prompt redraw, no typing).
 t2b=$EPOCHREALTIME
 for (( i = 0; i < n; i++ )); do
-  zpty -w -n omg $'
-'
+  zpty -w -n omg $''
   read_until "${(b)mark}" || exit 3
 done
 t3=$EPOCHREALTIME
