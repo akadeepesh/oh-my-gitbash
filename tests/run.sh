@@ -136,6 +136,19 @@ if want install; then
     t_ok "zsh: modules, completion, plugins, prompt hook, Up = prefix search"
   else t_fail "zsh setup" "$zout"; fi
 
+  # the prompt hooks must run cleanly after a command (duration set) and produce a prompt
+  hout=$(cd "$T" && env HOME="$H" USERPROFILE="$(cygpath -w "$H")" "$z" -i -c \
+    '_omg_t0=$(( EPOCHREALTIME - 2.5 )); _omg_precmd; print -r -- "len=${#PROMPT}"; print -r -- "$PROMPT"' 2>&1)
+  if echo "$hout" | grep -qE '^len=[1-9]' && ! echo "$hout" | grep -qiE 'error|unknown|not found' &&
+     echo "$hout" | grep -q 'omg-test'; then
+    t_ok "zsh prompt hook: no errors after a command, shows the folder with /"
+  else t_fail "zsh prompt hook" "$hout"; fi
+  hout=$(cd "$T" && env HOME="$H" USERPROFILE="$(cygpath -w "$H")" OMG_NO_ZSH=1 bash -i -c \
+    '_omg_t0=$(( ${EPOCHREALTIME/[.,]/}/1000 - 2500 )); _omg_prompt; echo "len=${#PS1}"; echo "$PS1"' 2>&1 </dev/null)
+  if echo "$hout" | grep -qE '^len=[1-9]' && ! echo "$hout" | grep -qiE 'error|unknown|not found|syntax'; then
+    t_ok "bash prompt hook: no errors after a command"
+  else t_fail "bash prompt hook" "$hout"; fi
+
   # bash -i -c must run the command, not turn into zsh
   bout=$(env HOME="$H" USERPROFILE="$(cygpath -w "$H")" bash -i -c 'echo ran-in-bash' 2>&1 </dev/null)
   echo "$bout" | grep -q ran-in-bash && t_ok "bash -i -c still runs the command" || t_fail "bash -i -c" "$bout"
