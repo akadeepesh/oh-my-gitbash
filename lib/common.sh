@@ -9,6 +9,7 @@ OMG_VERSION=0.1.0
 OMG_HOME=${OMG_HOME:-$HOME/.oh-my-gitbash}
 OMG_DRY_RUN=${OMG_DRY_RUN:-0}
 OMG_YES=${OMG_YES:-0}
+declare -gA _omg_dry_seen 2>/dev/null || true   # dry run: our own files already announced
 OMG_MARK_BEGIN='# >>> oh-my-gitbash >>>'
 OMG_MARK_END='# <<< oh-my-gitbash <<<'
 
@@ -55,14 +56,16 @@ omg_write() {
     return 0
   fi
   if dry; then
-    case $f in "$OMG_HOME"/*)   # our own files: just name them
+    case $f in "$OMG_HOME"/*)   # our own files: just name them, once
+      [ -n "${_omg_dry_seen[$f]-}" ] && return 0
+      _omg_dry_seen[$f]=1
       say "    would $([ -f "$f" ] && echo update || echo create) $f ($(printf '%s' "$new" | wc -l) lines)"
       return 0 ;;
     esac
     say "${_c_b}--- would change: $f${_c_off}"
     tmp=$(mktemp)
     printf '%s' "$new" >"$tmp"
-    if [ -f "$f" ]; then diff -u --label "$f" --label "$f (new)" "$f" "$tmp" | sed 's/^/    /'
+    if [ -f "$f" ]; then _tilde "$f"; diff -u --label "$_m" --label "$_m (new)" "$f" "$tmp" | sed 's/^/    /'
     else sed 's/^/    + /' "$tmp"; fi
     rm -f "$tmp"
     return 0
