@@ -47,7 +47,7 @@ Not touched: the Git for Windows folder, system PATH, `~/.config/starship.toml`,
 
 ```
 --shell zsh|bash   zsh (default), or stay on bash with "lite mode" (same prompt, keys and history)
---theme NAME       soft-pills (default), minimal, pastel
+--theme NAME       soft-pills (default), latte, minimal, rose-pine, pastel, gruvbox-blocks, nord-frost
 --no-font          don't offer to install a Nerd Font
 --no-wt            don't touch Windows Terminal
 --dry-run          show every change, make none
@@ -112,11 +112,27 @@ The startup budget the tests enforce: a new tab (Git Bash login, then zsh) ready
 
 ![pastel](themes/pastel/screenshot.gif)
 
+**latte**: the light theme. The soft-pills layout in Catppuccin Latte, for light terminals. Needs a Nerd Font.
+
+![latte](themes/latte/screenshot.gif)
+
+**gruvbox-blocks**: Gruvbox Dark, square colour blocks joined edge to edge. Needs a Nerd Font.
+
+![gruvbox-blocks](themes/gruvbox-blocks/screenshot.gif)
+
+**nord-frost**: Nord, one line of coloured text with thin separators, no backgrounds. Needs a Nerd Font.
+
+![nord-frost](themes/nord-frost/screenshot.gif)
+
+**rose-pine**: Rosé Pine, one line, words instead of icons ("on", "via", "took"). Works with any font, like minimal, but in colour.
+
+![rose-pine](themes/rose-pine/screenshot.gif)
+
 *Demo and screenshots are real output (a throwaway HOME, the real starship), rendered by `scripts/record.sh`.* Themes are plain [starship](https://starship.rs) configs plus a Windows Terminal scheme and mintty colours. See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.
 
 ## FAQ
 
-**Do I need a Nerd Font?** For `soft-pills` and `pastel`, yes: the pill caps and icons are Nerd Font glyphs. The installer offers to install JetBrainsMono Nerd Font for your user. `minimal` works with any font. After installing a font, restart Windows Terminal.
+**Do I need a Nerd Font?** For most themes, yes: the pill caps, blocks and icons are Nerd Font glyphs. The installer offers to install JetBrainsMono Nerd Font for your user. `minimal` and `rose-pine` work with any font. After installing a font, restart Windows Terminal.
 
 **Do I need admin rights?** No. zsh goes in `~/.oh-my-gitbash/zsh`, not into `C:\Program Files\Git`. zsh is an MSYS program: started from Git Bash, it uses Git's own MSYS runtime, and we point its module and function paths at our folder.
 
@@ -149,4 +165,4 @@ Oh My Posh is a fine choice if you only want a prompt, especially if you also us
 
 ## License
 
-MIT. Uses [zsh](https://www.zsh.org/) (MSYS2 package), [starship](https://starship.rs), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting), and optionally [JetBrainsMono Nerd Font](https://www.nerdfonts.com/). Colours from [Catppuccin](https://catppuccin.com/), [Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme) and One Half.
+MIT. Uses [zsh](https://www.zsh.org/) (MSYS2 package), [starship](https://starship.rs), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting), and optionally [JetBrainsMono Nerd Font](https://www.nerdfonts.com/). Colours from [Catppuccin](https://catppuccin.com/), [Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://www.nordtheme.com/), [Rosé Pine](https://rosepinetheme.com/) and One Half.
