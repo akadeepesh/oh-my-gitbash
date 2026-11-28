@@ -88,7 +88,7 @@ format = "[  $duration ]($style)"
 
 [status]
 disabled = false
-style = "fg:#f7768e bg:#e0af68"
+style = "bold fg:#1a1b26 bg:#e0af68"   # dark on amber: readable; the red ❯ below signals the failure
 format = "[  $status ]($style)"
 
 [character]
