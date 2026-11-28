@@ -7,10 +7,13 @@
 # for the "current" case.
 #
 # Usage: bench/bench.sh PLUGIN_SRC [REPO_DIR...]
-#   PLUGIN_SRC  clones of ohmyzsh, powerlevel10k, zsh-autosuggestions,
-#               zsh-syntax-highlighting
+#   PLUGIN_SRC  folder with clones of zsh-autosuggestions, zsh-syntax-highlighting and,
+#               optionally, ohmyzsh and powerlevel10k (cases needing a missing one are skipped)
 #   REPO_DIR    git repos for the "prompt in a repo" columns
-# Env: OMG_REAL_HOME (home to copy dotfiles from, default $HOME),
+# Env: OMG_ZSH (zsh to use, default: zsh on PATH), OMG_ZSH_MODULE_PATH (its module dir,
+#      when it doesn't live in /usr, e.g. oh-my-gitbash's own zsh),
+#      OMG_HOME (an oh-my-gitbash install, for the b_omg/z_omg cases),
+#      OMG_REAL_HOME (home to copy dotfiles from, default $HOME),
 #      RUNS (startup runs, default 10), PRUNS (runs per repo, default 5),
 #      N (prompts per run, default 10), CASES (default: all available)
 set -u
@@ -24,6 +27,10 @@ RUNS=${RUNS:-10} PRUNS=${PRUNS:-5} N=${N:-10}
 REAL_HOME=$(cygpath -u "${OMG_REAL_HOME:-$HOME}")   # whose dotfiles the "current" case copies
 BENCH=$(cygpath -u "${OMG_BENCH_DIR:-${TMPDIR:-/tmp}/omg-bench}")
 mkdir -p "$BENCH/empty"
+ZSH_BIN=${OMG_ZSH:-$(command -v zsh 2>/dev/null)}
+ZMP=${OMG_ZSH_MODULE_PATH:+$(cygpath -u "$OMG_ZSH_MODULE_PATH")}
+OMGH=${OMG_HOME:+$(cygpath -u "$OMG_HOME")}
+[ -n "$ZSH_BIN" ] && PATH="$(dirname "$ZSH_BIN"):$PATH"
 
 # ---- ready markers (see pty.zsh) --------------------------------------------------
 bash_mark='
@@ -79,6 +86,9 @@ add z_omzp10k "zsh: Oh My Zsh + plugins + Powerlevel10k"     zsh "$p10k_head$omz
 ZSH_THEME="" plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
 source $ZSH/oh-my-zsh.sh'"$p10k_tail"
 
+add b_omg     "bash: oh-my-gitbash lite mode (installed)" bash "OMG_NO_ZSH=1 OMG_HOME='$OMGH'; . '$OMGH/src/core/bashrc'"
+add z_omg     "zsh: oh-my-gitbash (installed)"zsh "OMG_HOME='$OMGH'; source '$OMGH/src/core/zshenv'; source '$OMGH/src/core/zshrc'"
+
 all="b_plain b_stock b_star b_lean b_omp b_current z_plain z_core z_star z_lean z_p10k z_omp z_omz z_omzp10k"
 CASES=${CASES:-$all}
 command -v oh-my-posh >/dev/null 2>&1 || CASES=$(printf '%s\n' $CASES | grep -v omp)
@@ -123,7 +133,7 @@ session() {
   env -u PS1 -u PROMPT_COMMAND HOME="$h" ZDOTDIR="$h" USERPROFILE="$(cygpath -w "$h")" HISTFILE="$h/.hist" \
       STARSHIP_CONFIG="$h/.config/starship.toml" STARSHIP_CACHE="$h/.cache/starship" \
       _ZO_DATA_DIR="$h/.cache/zoxide" TERM=xterm-256color CHERE_INVOKING=1 MSYS=disable_pcon \
-      timeout 120 zsh -f "$here/pty.zsh" "$2" "$3" ${cmd[$1]}
+      OMG_ZMP="$ZMP" timeout 60 "$ZSH_BIN" -f -c 'module_path=(${OMG_ZMP:+$OMG_ZMP} $module_path); source "$@"' x         "$here/pty.zsh" "$2" "$3" ${cmd[$1]}
 }
 col() { awk -v k="$1" '{print $k}' | sort -n | awk '{a[NR]=$1} END {printf "%.0f", (NR%2) ? a[(NR+1)/2] : (a[NR/2]+a[NR/2+1])/2}'; }
 
