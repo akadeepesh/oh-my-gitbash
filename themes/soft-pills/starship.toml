@@ -1,0 +1,106 @@
+# soft-pills: Catppuccin Mocha. Each item is a rounded pill on #45475a.
+# Needs a Nerd Font for the pill caps (U+E0B6 / U+E0B4) and icons.
+#
+# Speed: only the modules named in `format` run. A ( ... ) group renders only when a
+# module inside it has output, so empty pills disappear.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 500
+scan_timeout = 10
+
+format = """
+([](fg:#45475a)$directory[](fg:#45475a) )\
+([](fg:#45475a)$git_branch$git_state$git_status[](fg:#45475a) )\
+([](fg:#45475a)$nodejs$python$rust$golang$java$deno$bun$dotnet$php$ruby$lua$c[](fg:#45475a) )\
+([](fg:#45475a)$cmd_duration[](fg:#45475a) )\
+([](fg:#45475a)$status[](fg:#45475a))
+$character"""
+
+[directory]
+style = "fg:#fab387 bg:#45475a"
+format = "[ $path$read_only]($style)"
+read_only = " "
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+style = "fg:#a6e3a1 bg:#45475a"
+format = "[ $symbol$branch]($style)"
+symbol = " "
+
+[git_state]
+style = "fg:#a6e3a1 bg:#45475a"
+format = "[ $state( $progress_current/$progress_total)]($style)"
+
+[git_status]
+style = "fg:#a6e3a1 bg:#45475a"
+format = "([ $all_status$ahead_behind]($style))"
+ignore_submodules = true
+
+[nodejs]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[python]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)( \\($virtualenv\\))]($style)"
+symbol = " "
+
+[rust]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[golang]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[java]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+symbol = " "
+
+[deno]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+
+[bun]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+
+[dotnet]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+
+[php]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+
+[ruby]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+
+[lua]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+
+[c]
+style = "fg:#89dceb bg:#45475a"
+format = "[ $symbol($version)]($style)"
+
+[cmd_duration]
+min_time = 2000
+style = "fg:#f9e2af bg:#45475a"
+format = "[  $duration]($style)"
+
+[status]
+disabled = false
+style = "fg:#f38ba8 bg:#45475a"
+format = "[  $status]($style)"
+
+[character]
+success_symbol = "[❯](bold fg:#cba6f7)"
+error_symbol = "[❯](bold fg:#f38ba8)"
