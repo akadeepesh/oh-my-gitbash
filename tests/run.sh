@@ -56,6 +56,13 @@ echo "  Git: $(cygpath -w /) ($(git --version))"
 echo "  scratch: $T"
 
 # ---------------------------------------------------------------------------------------
+if want font-name; then
+  # mintty matches a font by its Windows family name (nameID 1), e.g. "JetBrainsMono NF",
+  # not "JetBrainsMono Nerd Font": read it from the file. Consolas ships with Windows.
+  n=$(bash -c '. "$1/lib/common.sh"; . "$1/lib/detect.sh"; omg_font_family "$2"' x "$REPO" "$(cygpath -u "${WINDIR:-C:/Windows}")/Fonts/consola.ttf")
+  [ "$n" = Consolas ] && t_ok "font family name read from the .ttf (Consolas)" || t_fail "font family name" "got: $n"
+fi
+
 if want wt-unit; then
   setup_home
   sch=$(mktemp); prof=$(mktemp)

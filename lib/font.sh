@@ -8,7 +8,7 @@
 OMG_FONT_VERSION=v3.5.1
 OMG_FONT_URL=https://github.com/ryanoasis/nerd-fonts/releases/download/$OMG_FONT_VERSION/JetBrainsMono.tar.xz
 OMG_FONT_SHA256=04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf
-OMG_FONT_FACE="JetBrainsMono Nerd Font"
+OMG_FONT_FACE="JetBrainsMono NF"   # its Windows family name (nameID 1), what mintty matches
 OMG_FONT_FILES=(JetBrainsMonoNerdFont-Regular JetBrainsMonoNerdFont-Bold JetBrainsMonoNerdFont-Italic JetBrainsMonoNerdFont-BoldItalic)
 
 omg_font_install() {
@@ -36,7 +36,7 @@ omg_font_install() {
     printf '%s\t%s\n' "$name" "$fdir/$f.ttf" >>"$OMG_HOME/fonts.tsv"
   done
   rm -rf "$tmp"
-  OMG_NERD_FONT=$OMG_FONT_FACE
+  OMG_NERD_FONT=$(omg_font_family "$fdir/${OMG_FONT_FILES[0]}.ttf") || OMG_NERD_FONT=$OMG_FONT_FACE
   ok "Installed $OMG_FONT_FACE (restart Windows Terminal to see it)"
 }
 

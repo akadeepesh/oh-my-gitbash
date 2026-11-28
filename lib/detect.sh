@@ -73,6 +73,24 @@ omg_find_exe() {
   return 0
 }
 
+# omg_font_family TTF: the font's Windows family name (name table, nameID 1). That's the
+# name GDI programs like mintty match; Windows Terminal accepts it too. For Nerd Fonts v3
+# it is often the short form ("JetBrainsMono NF"), not the typographic "... Nerd Font".
+omg_font_family() {
+  perl -e '
+    open my $h, "<:raw", $ARGV[0] or exit 1; local $/; my $d = <$h>;
+    my ($off) = map { my ($t, undef, $o) = unpack "a4NN", substr($d, 12 + 16 * $_, 12); $t eq "name" ? $o : () } 0 .. unpack("n", substr($d, 4, 2)) - 1;
+    defined $off or exit 1;
+    my (undef, $n, $so) = unpack "nnn", substr($d, $off, 6);
+    for (0 .. $n - 1) {
+      my ($p, $e, $l, $id, $len, $o) = unpack "n6", substr($d, $off + 6 + 12 * $_, 12);
+      next unless $p == 3 && $l == 0x409 && $id == 1;
+      my $s = pack "U*", unpack "n*", substr($d, $off + $so + $o, $len);   # UTF-16BE
+      binmode STDOUT, ":utf8"; print $s; exit 0;
+    }
+    exit 1' "$1"
+}
+
 # omg_find_nerd_font: print the face name of an installed Nerd Font, preferring
 # JetBrains Mono. Looks at font files (per-user and system); no registry access.
 omg_find_nerd_font() {
@@ -85,15 +103,7 @@ omg_find_nerd_font() {
              "$d"/CaskaydiaCoveNerdFont-Regular.ttf "$d"/CaskaydiaCoveNF-Regular.ttf \
              "$d"/FiraCodeNerdFont-Regular.ttf "$d"/MesloLGSNerdFont-Regular.ttf "$d"/MesloLGS*NF*Regular.ttf; do
       [ -f "$f" ] || continue
-      case ${f##*/} in
-        JetBrainsMonoNerdFont-*) echo "JetBrainsMono Nerd Font" ;;
-        JetBrainsMonoNF-*)       echo "JetBrainsMono NF" ;;
-        CaskaydiaCoveNerdFont-*) echo "CaskaydiaCove Nerd Font" ;;
-        CaskaydiaCoveNF-*)       echo "CaskaydiaCove NF" ;;
-        FiraCodeNerdFont-*)      echo "FiraCode Nerd Font" ;;
-        MesloLGSNerdFont-*)      echo "MesloLGS Nerd Font" ;;
-        *)                       echo "MesloLGS NF" ;;
-      esac
+      omg_font_family "$f" || continue
       return 0
     done
   done
