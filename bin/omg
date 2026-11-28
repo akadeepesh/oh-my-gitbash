@@ -97,13 +97,14 @@ cmd_install() {
   local H; H=$(_home_expr)
   omg_block_set "$HOME/.bashrc" "# Managed by oh-my-gitbash. Remove with: omg uninstall
 [ -f $H/src/core/bashrc ] && . $H/src/core/bashrc" top
-  # Git Bash starts a login shell: make sure it reads ~/.bashrc
+  # Git Bash starts a login shell: make sure it reads ~/.bashrc. (Same body either way,
+  # so a second run finds nothing to change.)
+  local prof='# Login shells (Git Bash, Windows Terminal) read this file: load ~/.bashrc
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
   if [ ! -f "$HOME/.bash_profile" ] && [ ! -f "$HOME/.bash_login" ] && [ ! -f "$HOME/.profile" ]; then
-    omg_block_set "$HOME/.bash_profile" '# Login shells (Git Bash, Windows Terminal) read this file: load ~/.bashrc
-[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
+    omg_block_set "$HOME/.bash_profile" "$prof"
   elif [ -f "$HOME/.bash_profile" ] && ! omg_block_strip "$HOME/.bash_profile" | grep -q 'bashrc'; then
-    omg_block_set "$HOME/.bash_profile" '# Load ~/.bashrc in login shells (added by oh-my-gitbash)
-[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
+    omg_block_set "$HOME/.bash_profile" "$prof"
   fi
   local inc="\$include $OMG_HOME/src/core/inputrc"
   case $OMG_HOME in "$HOME"/*) inc="\$include ~${OMG_HOME#"$HOME"}/src/core/inputrc" ;; esac   # readline expands ~
