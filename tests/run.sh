@@ -2,7 +2,7 @@
 # tests/run.sh: end-to-end tests against a sandbox. Never touches the real HOME.
 #
 # Usage (from a Git Bash whose Git is the one to test, e.g. a Portable Git copy):
-#   OMG_TEST_DIR=/d/DevData/tmp/omg-test tests/run.sh
+#   OMG_TEST_DIR=/d/tmp/omg-test tests/run.sh
 # Env:
 #   OMG_TEST_DIR       scratch folder (wiped at start; must not be your HOME)
 #   OMG_ZSH_PKG        local copy of the pinned zsh package (else it's downloaded)
