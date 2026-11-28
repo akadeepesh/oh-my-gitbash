@@ -24,7 +24,7 @@ jobs:
 
       - name: Syntax
         run: |
-          for f in install.sh bin/omg lib/*.sh core/bashrc core/omg-function.sh tests/run.sh bench/bench.sh scripts/demo.sh; do
+          for f in install.sh bin/omg lib/*.sh core/bashrc core/omg-function.sh tests/run.sh bench/bench.sh scripts/record.sh; do
             bash -n "$f"
           done
           perl -c lib/wt.pl
