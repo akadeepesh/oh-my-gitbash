@@ -123,10 +123,17 @@ omg_config_get() {
   v=$(sed -n "s/^$1=//p" "$OMG_HOME/config" 2>/dev/null | tail -1)
   printf '%s' "${v:-${2:-}}"
 }
-omg_config_set() {
-  local cur=''
-  [ -f "$OMG_HOME/config" ] && cur=$(grep -v "^$1=" "$OMG_HOME/config")
-  omg_write "$OMG_HOME/config" "$(printf '%s\n%s=%s' "$cur" "$1" "$2" | sed '/^$/d')"$'\n'
+omg_config_set() {   # updates the key in place (keeps line order: re-runs change nothing)
+  local cur='' new
+  [ -f "$OMG_HOME/config" ] && { cur=$(cat "$OMG_HOME/config"; printf x); cur=${cur%x}; }
+  if printf '%s' "$cur" | grep -q "^$1="; then
+    new=$(printf '%s' "$cur" | awk -v k="$1" -v v="$2" 'BEGIN { FS = OFS = "=" } $1 == k { print k "=" v; next } { print }')$'
+'
+  else
+    new="$cur$1=$2"$'
+'
+  fi
+  omg_write "$OMG_HOME/config" "$new"
 }
 
 # omg_download URL DEST [SHA256]: download with curl, verify the hash if given.
