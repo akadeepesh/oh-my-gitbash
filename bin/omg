@@ -172,12 +172,21 @@ cmd_uninstall() {
     return 0
   fi
   # Remove our folder (keep backups unless --purge). All paths below are ours.
-  local keep="$OMG_HOME/backups"
+  local keep="$OMG_HOME/backups" left
   if [ $purge = 1 ]; then
-    rm -rf "$OMG_HOME"
+    rm -rf "$OMG_HOME" 2>/dev/null
+  else
+    find "$OMG_HOME" -mindepth 1 -maxdepth 1 ! -path "$keep" -exec rm -rf {} + 2>/dev/null
+  fi
+  # Windows won't delete a program that's running, e.g. our zsh.exe when you run this
+  # from zsh. Your dotfiles are already restored; only our folder is left behind.
+  left=$(find "$OMG_HOME" -mindepth 1 -maxdepth 1 ! -path "$keep" 2>/dev/null | head -1)
+  if [ -n "$left" ]; then
+    warn "Some files in $OMG_HOME are in use (a running zsh?) and weren't deleted."
+    say  "    Close all Git Bash windows, then delete that folder$([ $purge = 1 ] || echo ' (keep backups/ if you like)')."
+  elif [ $purge = 1 ]; then
     ok "Removed $OMG_HOME"
   else
-    find "$OMG_HOME" -mindepth 1 -maxdepth 1 ! -path "$keep" -exec rm -rf {} +
     ok "Removed oh-my-gitbash; backups kept in $keep (delete it, or use --purge)"
   fi
   say "Open a new terminal to get your old shell back."
@@ -294,7 +303,11 @@ cmd_update() {
     info "Downloading the latest oh-my-gitbash from $url"
     local tmp; tmp=$(mktemp -d)
     curl -fsSL "$url/archive/refs/heads/main.tar.gz" | tar -xzf - -C "$tmp" --strip-components=1 || { rm -rf "$tmp"; die "download failed"; }
-    exec "$tmp/bin/omg" repair "$@"
+    # run the new version's repair (it copies itself into $OMG_HOME/src), then clean up
+    local rc=0
+    "$tmp/bin/omg" repair "$@" || rc=$?
+    rm -rf "$tmp"
+    return $rc
   fi
   exec "$src/bin/omg" repair "$@"
 }
