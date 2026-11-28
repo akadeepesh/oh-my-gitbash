@@ -50,6 +50,10 @@ omg_write() {
     return 0
   fi
   if dry; then
+    case $f in "$OMG_HOME"/*)   # our own files: just name them
+      say "    would $([ -f "$f" ] && echo update || echo create) $f ($(printf '%s' "$new" | wc -l) lines)"
+      return 0 ;;
+    esac
     say "${_c_b}--- would change: $f${_c_off}"
     tmp=$(mktemp)
     printf '%s' "$new" >"$tmp"

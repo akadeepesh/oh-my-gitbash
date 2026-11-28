@@ -106,6 +106,7 @@ cmd_install() {
 [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
   fi
   local inc="\$include $OMG_HOME/src/core/inputrc"
+  case $OMG_HOME in "$HOME"/*) inc="\$include ~${OMG_HOME#"$HOME"}/src/core/inputrc" ;; esac   # readline expands ~
   if [ -f "$HOME/.inputrc" ] && [ -n "$(omg_block_strip "$HOME/.inputrc")" ]; then
     omg_block_set "$HOME/.inputrc" "$inc"
   else

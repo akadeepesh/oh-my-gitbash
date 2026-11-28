@@ -1,7 +1,7 @@
 # lib/detect.sh: find out what's on this machine. Read-only.
 #
 # Sets:
-#   OMG_GIT_ROOT       Git for Windows install root, POSIX form (/c/Program Files/Git)
+#   OMG_GIT_ROOT       Git for Windows install root, mixed form (C:/Program Files/Git)
 #   OMG_GIT_ROOT_WIN   same, Windows form
 #   OMG_GIT_VERSION    e.g. 2.56.1.windows.1
 #   OMG_GIT_PORTABLE   1 if this is Portable Git
@@ -16,9 +16,11 @@
 
 omg_detect() {
   # Git: the MSYS root of the shell we're running in is the Git install.
-  : "${OMG_GIT_ROOT:=$(posix "$(cygpath -w / 2>/dev/null)")}"
+  # From inside MSYS the Git root *is* "/", so use the mixed form (D:/Program Files/Git):
+  # MSYS programs accept it, and it still names the real folder.
+  : "${OMG_GIT_ROOT:=$(cygpath -m / 2>/dev/null)}"
   OMG_GIT_ROOT=${OMG_GIT_ROOT%/}
-  : "${OMG_GIT_ROOT_WIN:=$(cygpath -w "$OMG_GIT_ROOT")}"
+  : "${OMG_GIT_ROOT_WIN:=$(cygpath -w "$OMG_GIT_ROOT/")}"
   OMG_GIT_ROOT_WIN=${OMG_GIT_ROOT_WIN%\\}
   : "${OMG_GIT_VERSION:=$(git --version 2>/dev/null | sed 's/^git version //')}"
   if [ -z "${OMG_GIT_PORTABLE:-}" ]; then
