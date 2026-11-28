@@ -135,7 +135,7 @@ binmode STDOUT, ':raw';
 if ($cmd eq 'strip') {
     print strip_regions(slurp(shift));
 } elsif ($cmd eq 'apply') {
-    my ($file, $scheme_f, $profile_f) = @_;
+    my ($file, $scheme_f, $profile_f) = @ARGV;
     my $s = strip_regions(slurp($file));
     my $scheme  = decode_json(slurp($scheme_f));
     my $profile = decode_json(slurp($profile_f));
@@ -149,7 +149,7 @@ if ($cmd eq 'strip') {
     $s =~ s/\A\x{EF}\x{BB}\x{BF}//;
     my ($clean) = eval { scan($s) };
     defined $clean or do { print STDERR "invalid: $@"; exit 1 };
-    my $d = eval { JSON::PP->new->relaxed->decode($clean) };
+    my $d = eval { JSON::PP->new->decode($clean) };
     if (!$d || ref $d ne 'HASH') { print STDERR "invalid JSON: ", ($@ || "not an object"), "\n"; exit 1 }
     exit 0;
 } else {
