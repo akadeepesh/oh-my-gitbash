@@ -117,6 +117,12 @@ for c in $CASES; do
       cmd[$c]="bash --login -i" ;;
     zsh)
       printf '%s\n%s\n' "${rc[$c]}" "$zsh_mark" > "$h/.zshrc"
+      # A zsh outside the Git folder (oh-my-gitbash's) needs its module and function
+      # paths pointed at its own tree, like core/zshenv does; OMG_ZMP is set by session().
+      printf '%s\n' 'if [[ -n $OMG_ZMP ]]; then' \
+        '  module_path=($OMG_ZMP $module_path)' \
+        '  fpath=(${fpath//#\/usr\/share\/zsh/${OMG_ZMP%/usr/lib/zsh/*}/usr/share/zsh})' \
+        'fi' > "$h/.zshenv"
       cp "$SRC/powerlevel10k/config/p10k-lean.zsh" "$h/.p10k.zsh"
       mkdir -p "$h/omz-custom/plugins"
       cp -r "$SRC/zsh-autosuggestions" "$SRC/zsh-syntax-highlighting" "$h/omz-custom/plugins/"
