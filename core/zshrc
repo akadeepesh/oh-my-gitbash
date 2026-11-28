@@ -100,15 +100,16 @@ if (( $+commands[starship] )); then
   }
   _omg_preexec() { _omg_t0=$EPOCHREALTIME }
   _omg_precmd() {
-    local st=$? ps="${pipestatus[*]}" dur= cfg=$STARSHIP_CONFIG t0 ms
-    if [[ -n ${_omg_t0-} ]]; then dur=$(( int((EPOCHREALTIME - _omg_t0) * 1000) )); _omg_t0=; fi
+    local st=$? ps="${pipestatus[*]}" dur= cfg=$STARSHIP_CONFIG t0
+    local -i ms d                       # integer vars truncate; int() needs zsh/mathfunc
+    if [[ -n ${_omg_t0-} ]]; then (( d = (EPOCHREALTIME - _omg_t0) * 1000 )); dur=$d; _omg_t0=; fi
     _omg_repo_root
     [[ -n $REPLY && -n ${_omg_slow[$REPLY]-} && -f $OMG_HOME/starship-fast.toml &&
        $STARSHIP_CONFIG == $OMG_HOME/starship.toml ]] && cfg=$OMG_HOME/starship-fast.toml
     t0=$EPOCHREALTIME
     PROMPT=$(STARSHIP_CONFIG=$cfg $commands[starship] prompt --terminal-width=$COLUMNS \
       --keymap=${KEYMAP:-} --status=$st --pipestatus=$ps --cmd-duration=$dur --jobs=${#jobstates})
-    ms=$(( int((EPOCHREALTIME - t0) * 1000) ))
+    (( ms = (EPOCHREALTIME - t0) * 1000 ))
     if [[ -n $REPLY && $cfg == $OMG_HOME/starship.toml && ${OMG_FAST_GIT:-1} != 0 ]] &&
        (( ms > ${OMG_SLOW_GIT_MS:-300} )); then
       _omg_slow[$REPLY]=1
