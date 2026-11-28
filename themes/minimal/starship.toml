@@ -1,0 +1,52 @@
+# minimal: one line, no icons, plain ASCII. Works with any font.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false
+command_timeout = 500
+scan_timeout = 10
+
+format = "$directory$git_branch$git_state$git_status$cmd_duration$status$character"
+
+[directory]
+style = "bold blue"
+format = "[$path$read_only]($style) "
+read_only = " (ro)"
+truncation_length = 3
+truncation_symbol = ".../"
+
+[git_branch]
+style = "purple"
+format = "[$branch]($style)"
+
+[git_state]
+style = "yellow"
+format = " [$state( $progress_current/$progress_total)]($style)"
+
+[git_status]
+style = "yellow"
+format = "( [$all_status$ahead_behind]($style)) "
+ignore_submodules = true
+ahead = ">"
+behind = "<"
+diverged = "<>"
+conflicted = "="
+untracked = "?"
+stashed = "$"
+modified = "!"
+staged = "+"
+renamed = "r"
+deleted = "x"
+
+[cmd_duration]
+min_time = 2000
+style = "yellow"
+format = "[$duration]($style) "
+
+[status]
+disabled = false
+style = "red"
+format = "[$status]($style) "
+
+[character]
+success_symbol = "[>](bold green)"
+error_symbol = "[>](bold red)"
