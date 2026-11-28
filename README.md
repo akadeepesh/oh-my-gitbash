@@ -2,8 +2,7 @@
 
 *oh-my-zsh experience in Git Bash. One command. No WSL.*
 
-<!-- Record with scripts/demo.sh (see the comment at its top), then uncomment:
-![Install, then switching themes with omg theme set](docs/demo.gif) -->
+![Install, then switching themes with omg theme set](docs/demo.gif)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/install.sh | bash
@@ -103,17 +102,17 @@ The startup budget the tests enforce: a new tab (Git Bash login, then zsh) ready
 
 **soft-pills** (default): Catppuccin Mocha, each item a rounded pill. The folder is peach, git green, languages sky, duration yellow (2 s or more), and the exit code red (failures only). `❯` sits on its own line in mauve, and turns red after a failure. Needs a Nerd Font.
 
-![soft-pills](themes/soft-pills/preview.svg)
+![soft-pills](themes/soft-pills/screenshot.gif)
 
 **minimal**: one line, no icons, any font.
 
-![minimal](themes/minimal/preview.svg)
+![minimal](themes/minimal/screenshot.gif)
 
 **pastel**: joined coloured segments, Tokyo Night. Needs a Nerd Font.
 
-![pastel](themes/pastel/preview.svg)
+![pastel](themes/pastel/screenshot.gif)
 
-*Previews are rendered from each theme's colours (`scripts/make-previews.pl`), not screenshots.* Themes are plain [starship](https://starship.rs) configs plus a Windows Terminal scheme and mintty colours. See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.
+*Demo and screenshots are real output (a throwaway HOME, the real starship), rendered by `scripts/record.sh`.* Themes are plain [starship](https://starship.rs) configs plus a Windows Terminal scheme and mintty colours. See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.
 
 ## FAQ
 

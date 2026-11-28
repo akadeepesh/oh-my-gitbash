@@ -46,10 +46,11 @@ How it measures, and why a pseudo-terminal: see [bench/RESULTS.md](bench/RESULTS
 ## Adding a theme
 
 1. Copy `themes/minimal` to `themes/<name>`.
-2. Edit `starship.toml`. Keep `command_timeout`/`scan_timeout`, and only list modules you show in `format` (unlisted modules don't run; that's free speed). Don't use `right_format` unless you also tell users about `OMG_RPROMPT=1`.
+2. Edit `starship.toml`. Keep `command_timeout`/`scan_timeout`, and only list modules you show in `format` (unlisted modules don't run; that's free speed). Don't use `right_format`: our prompt hook doesn't draw a right prompt (it would cost a second starship process on every prompt).
 3. `wt-scheme.json`: its `"name"` must be unique; start it with `oh-my-gitbash `.
 4. `theme.conf`: `description=`, `nerd_font=yes|no`, `swatch=` (hex colours shown by `omg theme list`).
 5. Check it loads: `STARSHIP_CONFIG=themes/<name>/starship.toml starship prompt` should print no warnings (the tests do this for every theme).
+6. Screenshot: `scripts/record.sh` (see its header for what it needs) writes `themes/<name>/screenshot.gif` from real output; add it to the Themes section of README.md.
 
 ## Bumping pinned versions
 
