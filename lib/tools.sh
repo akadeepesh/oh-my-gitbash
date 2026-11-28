@@ -18,7 +18,7 @@ omg_plugins_install() {
     dir="$OMG_HOME/plugins/$name"
     if [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null)" = "$rev" ]; then continue; fi
     # OMG_PLUGIN_SRC: a folder of local clones to fetch from (tests, offline installs)
-    [ -n "${OMG_PLUGIN_SRC:-}" ] && url="$OMG_PLUGIN_SRC/$name"
+    [ -n "${OMG_PLUGIN_SRC:-}" ] && url="$(posix "$OMG_PLUGIN_SRC")/$name"
     if dry; then say "    would fetch $name @ ${rev:0:7} from $url"; continue; fi
     info "Fetching $name @ ${rev:0:7}"
     rm -rf "$dir.new" && mkdir -p "$dir.new"

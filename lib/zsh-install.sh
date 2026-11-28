@@ -45,14 +45,15 @@ sys.stdout.buffer.write(data)' "$a" 2>/dev/null | tar -xf - -C "$d" "$@" && retu
 omg_zsh_ok() {
   local z=${1:-$OMG_ZSH_DIR/usr/bin/zsh.exe}
   [ -x "$z" ] || return 1
-  "$z" -fc "module_path=($OMG_ZSH_DIR/usr/lib/zsh/\$ZSH_VERSION \$module_path)
-    zmodload zsh/zle zsh/datetime zsh/complist zsh/parameter" </dev/null >/dev/null 2>&1
+  # path passed as an argument, not pasted into the script: HOME may contain spaces
+  "$z" -fc 'module_path=("$1/usr/lib/zsh/$ZSH_VERSION" $module_path)
+    zmodload zsh/zle zsh/datetime zsh/complist zsh/parameter' zsh "$OMG_ZSH_DIR" </dev/null >/dev/null 2>&1
 }
 
 omg_zsh_install() {
   if omg_zsh_ok; then ok "zsh already installed ($("$OMG_ZSH_DIR/usr/bin/zsh.exe" --version | cut -d' ' -f1-2))"; return 0; fi
   info "Installing zsh (MSYS2 package, ~2.3 MB download, ~9 MB on disk) into $OMG_ZSH_DIR"
-  local pkg=${OMG_ZSH_PKG:-$OMG_HOME/cache/$OMG_ZSH_PKG_NAME}
+  local pkg=${OMG_ZSH_PKG:+$(posix "$OMG_ZSH_PKG")}; pkg=${pkg:-$OMG_HOME/cache/$OMG_ZSH_PKG_NAME}
   if [ -n "${OMG_ZSH_PKG:-}" ]; then
     [ "$(sha256 "$pkg")" = "$OMG_ZSH_PKG_SHA256" ] || die "OMG_ZSH_PKG=$pkg doesn't match the pinned sha256"
   elif [ ! -f "$pkg" ] || [ "$(sha256 "$pkg")" != "$OMG_ZSH_PKG_SHA256" ]; then

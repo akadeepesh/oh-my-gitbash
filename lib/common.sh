@@ -40,7 +40,7 @@ ask() {
 posix() { cygpath -u "$1" 2>/dev/null || printf '%s' "$1"; }
 
 # sha256 FILE: print the hash only.
-sha256() { sha256sum "$1" | cut -d' ' -f1; }
+sha256() { sha256sum <"$1" | cut -d" " -f1; }   # stdin: a "\" in the name would prefix the hash with "\"
 
 # omg_write FILE CONTENT: replace FILE with CONTENT (exact bytes, no newline added).
 # Dry run: print a unified diff. Unchanged content: do nothing.
