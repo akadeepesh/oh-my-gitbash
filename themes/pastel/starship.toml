@@ -1,0 +1,95 @@
+# pastel: joined coloured segments in Tokyo Night colours. Needs a Nerd Font (U+E0B0).
+# Segment order: directory (blue) > git (purple) > languages (green) > duration (yellow).
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 500
+scan_timeout = 10
+
+format = """
+[](#7aa2f7)\
+$directory\
+[](fg:#7aa2f7 bg:#bb9af7)\
+$git_branch$git_state$git_status\
+[](fg:#bb9af7 bg:#9ece6a)\
+$nodejs$python$rust$golang$java$deno$bun$dotnet$php\
+[](fg:#9ece6a bg:#e0af68)\
+$cmd_duration$status\
+[](fg:#e0af68)
+$character"""
+
+[directory]
+style = "fg:#1a1b26 bg:#7aa2f7"
+format = "[ $path$read_only ]($style)"
+read_only = " "
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+style = "fg:#1a1b26 bg:#bb9af7"
+format = "[ $symbol$branch ]($style)"
+symbol = " "
+
+[git_state]
+style = "fg:#1a1b26 bg:#bb9af7"
+format = "[$state( $progress_current/$progress_total) ]($style)"
+
+[git_status]
+style = "fg:#1a1b26 bg:#bb9af7"
+format = "([$all_status$ahead_behind ]($style))"
+ignore_submodules = true
+
+[nodejs]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+symbol = " "
+
+[python]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+symbol = " "
+
+[rust]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+symbol = " "
+
+[golang]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+symbol = " "
+
+[java]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+symbol = " "
+
+[deno]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+
+[bun]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+
+[dotnet]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+
+[php]
+style = "fg:#1a1b26 bg:#9ece6a"
+format = "[ $symbol($version) ]($style)"
+
+[cmd_duration]
+min_time = 2000
+style = "fg:#1a1b26 bg:#e0af68"
+format = "[  $duration ]($style)"
+
+[status]
+disabled = false
+style = "fg:#f7768e bg:#e0af68"
+format = "[  $status ]($style)"
+
+[character]
+success_symbol = "[❯](bold fg:#7aa2f7)"
+error_symbol = "[❯](bold fg:#f7768e)"
