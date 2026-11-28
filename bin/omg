@@ -1,0 +1,325 @@
+#!/usr/bin/env bash
+# omg: oh-my-gitbash CLI. Run `omg help`.
+set -u
+
+_self=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")
+OMG_SRC=$(cd "$(dirname "$_self")/.." && pwd)
+. "$OMG_SRC/lib/common.sh"
+. "$OMG_SRC/lib/backup.sh"
+. "$OMG_SRC/lib/detect.sh"
+. "$OMG_SRC/lib/zsh-install.sh"
+. "$OMG_SRC/lib/tools.sh"
+. "$OMG_SRC/lib/font.sh"
+. "$OMG_SRC/lib/theme.sh"
+. "$OMG_SRC/lib/mintty.sh"
+. "$OMG_SRC/lib/wt.sh"
+
+OMG_BUDGET_MS=${OMG_BUDGET_MS:-400}   # startup budget, from bench/RESULTS.md
+OMG_DEFAULT_THEME=soft-pills
+
+usage() {
+  cat <<EOF
+oh-my-gitbash $OMG_VERSION: zsh and themes for Git Bash
+
+  omg install [--shell zsh|bash] [--theme NAME] [--no-font] [--no-wt] [--dry-run] [--yes]
+  omg theme list | set NAME | preview NAME | current
+  omg doctor            check font, PATH, startup time, Windows Terminal, zsh
+  omg repair            re-run the install with your saved settings
+  omg update            get the latest oh-my-gitbash and re-apply
+  omg uninstall [--purge] [--dry-run]
+                        restore every file we changed; --purge also deletes backups
+  omg bench [REPO]      measure startup and prompt speed (see bench/RESULTS.md)
+
+Escape hatch: OMG_NO_ZSH=1 bash  starts plain bash even in zsh mode.
+EOF
+}
+
+# Path expression for our home inside dotfiles: "$HOME/..." when under HOME, so the
+# blocks keep working if the username (or HOME) changes.
+_home_expr() {
+  case $OMG_HOME in
+    "$HOME"/*) printf '"$HOME%s"' "${OMG_HOME#"$HOME"}" ;;
+    *) printf '"%s"' "$OMG_HOME" ;;
+  esac
+}
+
+# ---- install --------------------------------------------------------------------------
+cmd_install() {
+  local shell='' theme='' no_font=0 no_wt=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --shell) shell=${2:-}; shift ;;
+      --shell=*) shell=${1#*=} ;;
+      --theme) theme=${2:-}; shift ;;
+      --theme=*) theme=${1#*=} ;;
+      --no-font) no_font=1 ;;
+      --no-wt) no_wt=1 ;;
+      --dry-run|-n) OMG_DRY_RUN=1 ;;
+      --yes|-y) OMG_YES=1 ;;
+      *) die "unknown option: $1 (see: omg help)" ;;
+    esac
+    shift
+  done
+  shell=${shell:-$(omg_config_get shell zsh)}
+  theme=${theme:-$(omg_config_get theme $OMG_DEFAULT_THEME)}
+  case $shell in zsh|bash) ;; *) die "--shell must be zsh or bash" ;; esac
+  omg_theme_exists "$theme" || die "no theme '$theme' (themes: $(omg_theme_names | tr '\n' ' '))"
+
+  dry && info "Dry run: showing every change, making none"
+  info "Looking at this machine"
+  omg_detect
+  omg_detect_report
+  [ "$OMG_HAVE_OMZ" = 1 ] && warn "Oh My Zsh found in ~/.oh-my-zsh: it's left alone; our ~/.zshrc block runs first, your existing ~/.zshrc lines still run after it"
+
+  # 1. our files
+  if [ "$OMG_SRC" != "$OMG_HOME/src" ]; then
+    if dry; then say "    would copy oh-my-gitbash into $OMG_HOME/src"
+    else
+      info "Copying oh-my-gitbash into $OMG_HOME/src"
+      rm -rf "$OMG_HOME/src.new" && mkdir -p "$OMG_HOME/src.new"
+      (cd "$OMG_SRC" && tar -cf - bin core lib themes bench install.sh LICENSE README.md 2>/dev/null) |
+        (cd "$OMG_HOME/src.new" && tar -xf -) || die "copy failed"
+      rm -rf "$OMG_HOME/src" && mv "$OMG_HOME/src.new" "$OMG_HOME/src"
+      chmod +x "$OMG_HOME/src/bin/omg"
+    fi
+  fi
+
+  # 2. programs
+  if [ "$shell" = zsh ]; then
+    omg_zsh_install
+    omg_plugins_install
+  fi
+  omg_starship_install
+  [ "$no_font" = 1 ] || omg_font_install
+
+  # 3. dotfiles: marked blocks only
+  info "Dotfiles (marked blocks only)"
+  local H; H=$(_home_expr)
+  omg_block_set "$HOME/.bashrc" "# Managed by oh-my-gitbash. Remove with: omg uninstall
+[ -f $H/src/core/bashrc ] && . $H/src/core/bashrc" top
+  # Git Bash starts a login shell: make sure it reads ~/.bashrc
+  if [ ! -f "$HOME/.bash_profile" ] && [ ! -f "$HOME/.bash_login" ] && [ ! -f "$HOME/.profile" ]; then
+    omg_block_set "$HOME/.bash_profile" '# Login shells (Git Bash, Windows Terminal) read this file: load ~/.bashrc
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
+  elif [ -f "$HOME/.bash_profile" ] && ! omg_block_strip "$HOME/.bash_profile" | grep -q 'bashrc'; then
+    omg_block_set "$HOME/.bash_profile" '# Load ~/.bashrc in login shells (added by oh-my-gitbash)
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
+  fi
+  local inc="\$include $OMG_HOME/src/core/inputrc"
+  if [ -f "$HOME/.inputrc" ] && [ -n "$(omg_block_strip "$HOME/.inputrc")" ]; then
+    omg_block_set "$HOME/.inputrc" "$inc"
+  else
+    # a new ~/.inputrc replaces /etc/inputrc, so include Git's defaults first
+    omg_block_set "$HOME/.inputrc" "\$include /etc/inputrc
+$inc"
+  fi
+  if [ "$shell" = zsh ]; then
+    omg_block_set "$HOME/.zshenv" "[ -f $H/src/core/zshenv ] && . $H/src/core/zshenv" top
+    omg_block_set "$HOME/.zshrc" "# Managed by oh-my-gitbash. Remove with: omg uninstall
+[ -f $H/src/core/zshrc ] && . $H/src/core/zshrc" top
+  fi
+
+  # 4. theme: prompt + Windows Terminal + mintty
+  info "Theme: $theme"
+  if [ "$no_wt" = 1 ] && [ -n "$OMG_WT_SETTINGS" ]; then say "  Windows Terminal: skipped (--no-wt)"; fi
+  [ "$no_wt" = 1 ] && OMG_WT_SETTINGS=''
+  omg_theme_apply "$theme" "$no_wt"
+  omg_config_set shell "$shell"
+  omg_config_set wt "$([ "$no_wt" = 1 ] && echo no || echo yes)"
+  omg_config_set version "$OMG_VERSION"
+
+  if dry; then info "Dry run done: nothing was changed"; return 0; fi
+  if [ "${OMG_CHANGED:-0}" = 0 ]; then ok "Already up to date: nothing changed"; else ok "Done: $OMG_CHANGED file(s) changed"; fi
+  [ -n "$OMG_BACKUP_DIR" ] && say "  Backups of the originals: $OMG_BACKUP_DIR"
+  say ""
+  say "Open a new Git Bash tab$([ -n "$OMG_WT_SETTINGS" ] && echo " (Windows Terminal: '$OMG_WT_PROFILE_NAME')") to start using it."
+  say "Check it any time with: omg doctor     Undo everything with: omg uninstall"
+}
+
+# ---- uninstall ------------------------------------------------------------------------
+cmd_uninstall() {
+  local purge=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --purge) purge=1 ;;
+      --dry-run|-n) OMG_DRY_RUN=1 ;;
+      --yes|-y) OMG_YES=1 ;;
+      *) die "unknown option: $1" ;;
+    esac
+    shift
+  done
+  [ -d "$OMG_HOME" ] || die "oh-my-gitbash is not installed ($OMG_HOME not found)"
+  dry && info "Dry run: showing every change, making none"
+  info "Restoring files"
+  local originals path state saved stripped
+  originals=$(omg_backup_originals)
+  while IFS=$'\t' read -r path state saved; do
+    [ -n "$path" ] || continue
+    if [ ! -e "$path" ] && [ "$state" = absent ]; then continue; fi
+    case $path in
+      */settings.json) stripped=$(perl "$OMG_SRC/lib/wt.pl" strip "$path"; printf x) ;;
+      *) stripped=$(omg_block_strip "$path"; printf x) ;;
+    esac
+    stripped=${stripped%x}
+    omg_restore_file "$path" "$state" "$saved" "$stripped"
+    dry || ok "$path"
+  done <<<"$originals"
+  omg_font_uninstall
+  if dry; then
+    say "    would delete $OMG_HOME$([ $purge = 1 ] || echo ' (except backups/)')"
+    return 0
+  fi
+  # Remove our folder (keep backups unless --purge). All paths below are ours.
+  local keep="$OMG_HOME/backups"
+  if [ $purge = 1 ]; then
+    rm -rf "$OMG_HOME"
+    ok "Removed $OMG_HOME"
+  else
+    find "$OMG_HOME" -mindepth 1 -maxdepth 1 ! -path "$keep" -exec rm -rf {} +
+    ok "Removed oh-my-gitbash; backups kept in $keep (delete it, or use --purge)"
+  fi
+  say "Open a new terminal to get your old shell back."
+}
+
+# ---- theme ----------------------------------------------------------------------------
+cmd_theme() {
+  local sub=${1:-list}; shift || true
+  case $sub in
+    list|ls) omg_theme_list ;;
+    current) omg_config_get theme $OMG_DEFAULT_THEME; echo ;;
+    set)
+      [ -n "${1:-}" ] || die "usage: omg theme set NAME"
+      [ -f "$OMG_HOME/config" ] || die "not installed yet: run the installer first"
+      omg_detect
+      [ "$(omg_config_get wt yes)" = no ] && OMG_WT_SETTINGS=''
+      omg_theme_apply "$1" "$([ "$(omg_config_get wt yes)" = no ] && echo 1 || echo 0)"
+      ok "Theme '$1' applied: prompt now, terminal colours on the next tab"
+      [ -n "$OMG_BACKUP_DIR" ] && say "  Backups: $OMG_BACKUP_DIR"
+      ;;
+    preview)
+      # The shell function in core/omg-function.sh handles this in-process.
+      say "Run this in your shell to preview for the current session only:"
+      say "  export STARSHIP_CONFIG=\"$OMG_SRC/themes/${1:-NAME}/starship.toml\""
+      ;;
+    *) die "usage: omg theme list | set NAME | preview NAME | current" ;;
+  esac
+}
+
+# ---- doctor ---------------------------------------------------------------------------
+_median_ms() {   # _median_ms N CMD...: median wall time in ms
+  local n=$1 i t0 t1; shift
+  for ((i = 0; i < n; i++)); do
+    t0=${EPOCHREALTIME/[.,]/}; "$@" </dev/null >/dev/null 2>&1; t1=${EPOCHREALTIME/[.,]/}
+    echo $(( (t1 - t0) / 1000 ))
+  done | sort -n | awk '{a[NR]=$1} END {print a[int((NR+1)/2)]}'
+}
+
+cmd_doctor() {
+  local problems=0 shell theme f z t
+  _bad() { warn "$*"; problems=$((problems + 1)); }
+  [ -f "$OMG_HOME/config" ] || { err "not installed ($OMG_HOME/config missing)"; return 1; }
+  omg_detect
+  shell=$(omg_config_get shell zsh); theme=$(omg_config_get theme $OMG_DEFAULT_THEME)
+  info "oh-my-gitbash $OMG_VERSION: shell $shell, theme $theme"
+  omg_detect_report
+
+  info "Checks"
+  # zsh present and working (a Git for Windows update can't delete ours, but a new MSYS
+  # runtime could in theory break it)
+  if [ "$shell" = zsh ]; then
+    if omg_zsh_ok; then ok "zsh starts and loads its modules"
+    else _bad "zsh is missing or doesn't start on MSYS runtime $OMG_MSYS_RUNTIME: run omg repair"; fi
+    [ -x "$OMG_GIT_ROOT/usr/bin/zsh.exe" ] && say "   (a zsh also exists inside Git: $OMG_GIT_ROOT/usr/bin/zsh.exe; ours doesn't depend on it)"
+    for f in zsh-autosuggestions zsh-syntax-highlighting; do
+      [ -d "$OMG_HOME/plugins/$f" ] && ok "plugin $f" || _bad "plugin $f missing: run omg repair"
+    done
+  fi
+  # dotfile blocks
+  for f in .bashrc $([ "$shell" = zsh ] && echo .zshrc .zshenv) .inputrc; do
+    grep -qxF "$OMG_MARK_BEGIN" "$HOME/$f" 2>/dev/null && ok "~/$f block present" || _bad "~/$f block missing: run omg repair"
+  done
+  # double prompt setup: costs startup time and the last one wins
+  for f in .bashrc .zshrc; do
+    [ -f "$HOME/$f" ] || continue
+    if omg_block_strip "$HOME/$f" | grep -qE '^[^#]*(starship init|oh-my-posh init|oh-my-zsh\.sh|powerlevel10k)'; then
+      _bad "~/$f also sets up a prompt outside our block (starship/oh-my-posh/OMZ/p10k): remove it to save startup time"
+    fi
+  done
+  # PATH / tools
+  [ -n "$OMG_STARSHIP" ] && ok "starship: $OMG_STARSHIP" || _bad "starship not found: prompts fall back to plain. Run omg repair"
+  [ -f "$OMG_HOME/starship.toml" ] && ok "prompt config: $OMG_HOME/starship.toml" || _bad "no prompt config: run omg theme set $theme"
+  # font
+  if [ "$(omg_theme_conf "$(omg_theme_dir "$theme")" nerd_font)" = yes ]; then
+    [ -n "$OMG_NERD_FONT" ] && ok "Nerd Font: $OMG_NERD_FONT" || _bad "theme '$theme' needs a Nerd Font and none is installed: omg repair, or omg theme set minimal"
+  fi
+  # Windows Terminal
+  if [ -n "$OMG_WT_SETTINGS" ]; then
+    while IFS= read -r f; do
+      if perl "$OMG_SRC/lib/wt.pl" validate "$f" 2>/dev/null; then
+        grep -qF "$OMG_WT_GUID" "$f" && ok "Windows Terminal settings valid, profile present" ||
+          { [ "$(omg_config_get wt yes)" = no ] && ok "Windows Terminal settings valid (not managed: --no-wt)" || _bad "Windows Terminal profile missing: run omg repair"; }
+      else
+        _bad "Windows Terminal settings.json is not valid JSON: $f (restore a copy from $OMG_HOME/backups)"
+      fi
+    done <<<"$OMG_WT_SETTINGS"
+  fi
+  # startup time
+  info "Startup time (median of 5, budget ${OMG_BUDGET_MS} ms)"
+  if [ "$shell" = zsh ] && omg_zsh_ok; then
+    z="$OMG_HOME/zsh/usr/bin/zsh.exe"
+    t=$(_median_ms 5 "$z" -i -c exit)
+    [ "$t" -le "$OMG_BUDGET_MS" ] && ok "zsh -i -c exit: $t ms" || _bad "zsh startup $t ms is over budget: run omg bench to see why"
+  fi
+  t=$(OMG_NO_ZSH=1 _median_ms 5 bash -i -c exit)
+  [ "$t" -le "$OMG_BUDGET_MS" ] && ok "bash -i -c exit: $t ms" || _bad "bash startup $t ms is over budget"
+  echo
+  if [ $problems = 0 ]; then ok "No problems found"; else warn "$problems problem(s). Most are fixed by: omg repair"; fi
+  return $(( problems > 0 ))
+}
+
+cmd_repair() {
+  local args=(--shell "$(omg_config_get shell zsh)" --theme "$(omg_config_get theme $OMG_DEFAULT_THEME)")
+  [ "$(omg_config_get wt yes)" = no ] && args+=(--no-wt)
+  cmd_install "${args[@]}" "$@"
+}
+
+cmd_update() {
+  local src=$OMG_HOME/src
+  if [ -d "$src/.git" ]; then
+    info "Updating $src"; git -C "$src" pull --ff-only || die "update failed"
+  else
+    local url; url=$(omg_config_get source "${OMG_REPO:-https://github.com/OWNER/oh-my-gitbash}")
+    info "Downloading the latest oh-my-gitbash from $url"
+    local tmp; tmp=$(mktemp -d)
+    curl -fsSL "$url/archive/refs/heads/main.tar.gz" | tar -xzf - -C "$tmp" --strip-components=1 || { rm -rf "$tmp"; die "download failed"; }
+    exec "$tmp/bin/omg" repair "$@"
+  fi
+  exec "$src/bin/omg" repair "$@"
+}
+
+cmd_bench() {
+  local repo=${1:-} zsh_bin="$OMG_HOME/zsh/usr/bin/zsh.exe"
+  [ -x "$zsh_bin" ] || zsh_bin=$(command -v zsh) || die "omg bench needs zsh (it drives shells through zsh's pty module)"
+  [ -z "$repo" ] && git rev-parse --show-toplevel >/dev/null 2>&1 && repo=$(git rev-parse --show-toplevel)
+  info "Benchmarking (a few minutes). Each case runs in a throwaway HOME."
+  OMG_ZSH="$zsh_bin" OMG_ZSH_MODULE_PATH="$OMG_HOME/zsh/usr/lib/zsh/$("$zsh_bin" -fc 'print $ZSH_VERSION')" \
+    CASES=${CASES:-"b_plain b_stock b_star b_lean b_omg z_plain z_core z_star z_omg"} \
+    "$OMG_SRC/bench/bench.sh" "$OMG_HOME/plugins" ${repo:+"$repo"}
+}
+
+main() {
+  local cmd=${1:-help}; shift || true
+  case $cmd in
+    install) cmd_install "$@" ;;
+    uninstall) cmd_uninstall "$@" ;;
+    theme) cmd_theme "$@" ;;
+    doctor) cmd_doctor "$@" ;;
+    repair) cmd_repair "$@" ;;
+    update) cmd_update "$@" ;;
+    bench) cmd_bench "$@" ;;
+    version|--version|-V) echo "oh-my-gitbash $OMG_VERSION" ;;
+    help|--help|-h) usage ;;
+    *) err "unknown command: $cmd"; usage; exit 2 ;;
+  esac
+}
+main "$@"; exit $?
