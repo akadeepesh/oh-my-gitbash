@@ -26,13 +26,12 @@ main() {
     { echo "Needs bash 5 or newer (Git for Windows 2.30+). Please update Git for Windows." >&2; return 1; }
 
   # Running from a checkout? Use it as is.
-  local here=''
+  local here='' tmp=''
   if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/bin/omg" ]; then
     here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
   fi
 
   if [ -z "$here" ]; then
-    local tmp
     tmp=$(mktemp -d) || return 1
     echo "==> Downloading oh-my-gitbash ($ref) from $repo"
     if ! curl -fsSL "$repo/archive/$ref.tar.gz" | tar -xzf - -C "$tmp" --strip-components=1; then
@@ -43,6 +42,7 @@ main() {
 
   OMG_HOME=$home "$here/bin/omg" install "$@"
   local rc=$?
+  [ -n "$tmp" ] && rm -rf "$tmp"     # our download; the install copied what it needs
   # remember where updates come from
   if [ $rc = 0 ] && [ -f "$home/config" ] && ! grep -q '^source=' "$home/config"; then
     printf 'source=%s\n' "$repo" >>"$home/config"
