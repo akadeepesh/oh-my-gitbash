@@ -146,12 +146,12 @@ if want install; then
   snap2=$(snapshot "$H")
   if [ "$snap1" = "$snap2" ] && echo "$out2" | grep -q 'nothing changed'; then
     t_ok "second install changes nothing"
-  else t_fail "second install changed files" "$(diff <(echo "$snap1") <(echo "$snap2"))"; fi
+  else t_fail "second install changed files" "$(diff <(echo "$snap1") <(echo "$snap2"))"$'\n'"$(echo "$out2" | tail -5)"; fi
 
   # ---- theme switching
   out3=$(omg theme set pastel 2>&1)
   grep -q 'oh-my-gitbash pastel' "$WT1" && ! grep -q 'oh-my-gitbash soft-pills' "$WT1" &&
-    grep -q 'Tokyo Night' "$H/.minttyrc" && cmp -s "$H/.oh-my-gitbash/starship.toml" "$REPO/themes/pastel/starship.toml" &&
+    grep -q 'theme: pastel' "$H/.minttyrc" && grep -q 'BackgroundColour=26,27,38' "$H/.minttyrc" && cmp -s "$H/.oh-my-gitbash/starship.toml" "$REPO/themes/pastel/starship.toml" &&
     [ "$(count_blocks "$H/.minttyrc")" = 1 ] &&
     t_ok "theme set pastel: prompt, Windows Terminal and mintty switched together" || t_fail "theme set" "$out3"
   grep -q '^disabled = true' "$H/.oh-my-gitbash/starship-fast.toml" && t_ok "big-repo variant of the theme generated" || t_fail "starship-fast.toml"
