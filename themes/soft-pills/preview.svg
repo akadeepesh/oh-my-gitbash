@@ -11,7 +11,7 @@
 <text x="446.0" y="32" fill="#f9e2af">3s</text>
 <rect x="483.2" y="14" width="48.8" height="26" rx="13" fill="#45475a"/>
 <text x="493.2" y="32" fill="#f38ba8">x 1</text>
-<text x="16.0" y="66" fill="#f38ba8" font-weight="bold">â¯</text>
+<text x="16.0" y="66" fill="#f38ba8" font-weight="bold">❯</text>
 <text x="35.2" y="66" fill="#cdd6f4">npm test</text>
 </g>
 </svg>

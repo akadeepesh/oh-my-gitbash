@@ -18,7 +18,7 @@
 <text x="439.2" y="32" fill="#1a1b26">3s</text>
 <rect x="468.4" y="14" width="13" height="26" fill="#1a1b26"/>
 <polygon points="468.4,14 481.4,27 468.4,40" fill="#e0af68"/>
-<text x="16.0" y="66" fill="#7aa2f7" font-weight="bold">â¯</text>
+<text x="16.0" y="66" fill="#7aa2f7" font-weight="bold">❯</text>
 <text x="35.2" y="66" fill="#c0caf5">npm test</text>
 </g>
 </svg>

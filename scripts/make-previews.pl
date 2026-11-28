@@ -5,6 +5,7 @@
 #   perl scripts/make-previews.pl
 use strict;
 use warnings;
+use utf8;    # the script contains ❯
 
 my $CW = 9.6;    # monospace advance at 16px
 my $FS = 16;
