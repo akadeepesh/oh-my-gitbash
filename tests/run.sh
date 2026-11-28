@@ -177,7 +177,7 @@ if want install; then
   grep -q '^disabled = true' "$H/.oh-my-gitbash/starship-fast.toml" && t_ok "big-repo variant of the theme generated" || t_fail "starship-fast.toml"
   # the starship the install found or downloaded (CI has none on PATH)
   ss=$(command -v starship || echo "$H/.oh-my-gitbash/bin/starship.exe")
-  for th in soft-pills minimal pastel; do
+  for th in $(cd "$REPO/themes" && ls -d */ | tr -d /); do
     w=$(STARSHIP_CONFIG="$REPO/themes/$th/starship.toml" "$ss" prompt 2>&1 >/dev/null)
     [ -z "$w" ] && t_ok "theme $th: starship config loads without warnings" || t_fail "theme $th warnings" "$w"
   done
