@@ -168,8 +168,10 @@ if want install; then
     [ "$(count_blocks "$H/.minttyrc")" = 1 ] &&
     t_ok "theme set pastel: prompt, Windows Terminal and mintty switched together" || t_fail "theme set" "$out3"
   grep -q '^disabled = true' "$H/.oh-my-gitbash/starship-fast.toml" && t_ok "big-repo variant of the theme generated" || t_fail "starship-fast.toml"
+  # the starship the install found or downloaded (CI has none on PATH)
+  ss=$(command -v starship || echo "$H/.oh-my-gitbash/bin/starship.exe")
   for th in soft-pills minimal pastel; do
-    w=$(STARSHIP_CONFIG="$REPO/themes/$th/starship.toml" starship prompt 2>&1 >/dev/null)
+    w=$(STARSHIP_CONFIG="$REPO/themes/$th/starship.toml" "$ss" prompt 2>&1 >/dev/null)
     [ -z "$w" ] && t_ok "theme $th: starship config loads without warnings" || t_fail "theme $th warnings" "$w"
   done
   omg theme set soft-pills >/dev/null 2>&1
