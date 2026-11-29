@@ -1,6 +1,8 @@
-# Zsh for Git Bash on Windows
+# oh-my-gitbash
 
-*oh-my-zsh experience in Git Bash. One command. No WSL.*
+**Make Git Bash beautiful and smart: 7 themes, autosuggestions, syntax highlighting, fuzzy history. One command. No WSL, no admin.**
+
+oh-my-gitbash sets up Git Bash on Windows with a themed, fast prompt, zsh plugins and matching terminal colours, and puts everything back with one command if you change your mind.
 
 ![Install, then switching themes with omg theme set](docs/demo.gif)
 
@@ -67,7 +69,7 @@ omg uninstall             put everything back
 omg bench                 measure startup and prompt speed on your machine
 ```
 
-## Speed
+## Fastest Git Bash prompt
 
 Every number below was measured on one machine through a real pseudo-terminal: the time until you can type, and the time from <kbd>Enter</kbd> until the next prompt is drawn. Medians. Method, caveats and full results: [bench/RESULTS.md](bench/RESULTS.md). Run `omg bench` to measure your own machine.
 
@@ -98,7 +100,7 @@ Honest summary: oh-my-gitbash starts fastest and stays fast in big repos. Powerl
 
 The startup budget the tests enforce: a new tab (Git Bash login, then zsh) ready to type in **under 400 ms** on the test machine.
 
-## Themes
+## Git Bash themes
 
 **soft-pills** (default): Catppuccin Mocha, each item a rounded pill. The folder is peach, git green, languages sky, duration yellow (2 s or more), and the exit code red (failures only). `❯` sits on its own line in mauve, and turns red after a failure. Needs a Nerd Font.
 
@@ -148,7 +150,7 @@ The startup budget the tests enforce: a new tab (Git Bash login, then zsh) ready
 
 **Can I keep my own starship config?** Yours (`~/.config/starship.toml`) isn't touched; we point `STARSHIP_CONFIG` at `~/.oh-my-gitbash/starship.toml`. To use yours, `export STARSHIP_CONFIG=~/.config/starship.toml` at the end of `~/.zshrc`.
 
-## Compared with…
+## vs Oh My Zsh by hand, Oh My Posh, WSL
 
 | | oh-my-gitbash | By hand (the usual guides) | Oh My Posh | WSL |
 |---|---|---|---|---|
