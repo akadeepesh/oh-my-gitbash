@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oh-my-gitbash: Git Bash themes, autosuggestions and syntax highlighting for Windows</title>
+<meta name="description" content="Make Git Bash on Windows beautiful and smart: 7 themes, autosuggestions, syntax highlighting and fuzzy history. Oh My Zsh-style setup in one command. No WSL, no admin, fully undoable.">
+<link rel="canonical" href="https://akadeepesh.github.io/oh-my-gitbash/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="oh-my-gitbash: make Git Bash beautiful and smart">
+<meta property="og:description" content="7 themes, autosuggestions, syntax highlighting and fuzzy history for Git Bash on Windows. One command. No WSL, no admin.">
+<meta property="og:url" content="https://akadeepesh.github.io/oh-my-gitbash/">
+<meta property="og:image" content="https://akadeepesh.github.io/oh-my-gitbash/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1e1e2e">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"oh-my-gitbash","applicationCategory":"DeveloperApplication","operatingSystem":"Windows","description":"Themes, autosuggestions, syntax highlighting and a fast prompt for Git Bash on Windows. One command, no WSL, no admin, fully undoable.","url":"https://akadeepesh.github.io/oh-my-gitbash/","codeRepository":"https://github.com/akadeepesh/oh-my-gitbash","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#1e1e2e;--panel:#181825;--line:#313244;--fg:#cdd6f4;--sub:#a6adc8;--mauve:#cba6f7;--peach:#fab387;--green:#a6e3a1;--sky:#89dceb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+code,pre,.mono{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace}
+a{color:var(--mauve)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 40px;text-align:center}
+h1{font:800 clamp(40px,7vw,68px)/1.05 "JetBrains Mono","Cascadia Code",Consolas,monospace;margin:0 0 16px;letter-spacing:-1px}
+.tag{font-size:clamp(19px,2.6vw,24px);color:var(--fg);margin:0 auto 8px;max-width:760px}
+.tag2{color:var(--sub);margin:0 0 32px}
+.install{display:flex;align-items:center;gap:12px;max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left}
+.install code{flex:1;overflow-x:auto;white-space:nowrap;font-size:14px;color:var(--green)}
+button{background:var(--mauve);color:var(--bg);border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer}
+.small{font-size:14px;color:var(--sub);margin-top:10px}
+.demo{display:block;width:100%;max-width:860px;margin:40px auto 0;border-radius:10px;border:1px solid var(--line)}
+section{padding:48px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--sub);font-size:15px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.themes figure{margin:0}
+.themes img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.themes figcaption{font-size:15px;color:var(--sub);margin-top:8px}
+.themes b{color:var(--fg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.us td{color:var(--green);font-weight:700}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--sub);margin:10px 0 0}
+footer{padding:40px 0 64px;text-align:center;color:var(--sub);font-size:15px;border-top:1px solid var(--line)}
+.cta{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:8px;background:var(--mauve);color:var(--bg);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>oh-my-gitbash</h1>
+  <p class="tag">Make Git Bash beautiful and smart: 7 themes, autosuggestions, syntax highlighting and fuzzy history.</p>
+  <p class="tag2">One command. No WSL, no admin rights, fully undoable.</p>
+  <div class="install">
+    <code id="cmd">curl -fsSL https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/install.sh | bash</code>
+    <button type="button" id="copy">Copy</button>
+  </div>
+  <p class="small">Paste into Git Bash. Add <code>-s -- --dry-run</code> after <code>bash</code> to see every change first.</p>
+  <img class="demo" src="demo.gif" alt="Installing oh-my-gitbash, then switching Git Bash themes with omg theme set" width="860">
+  <a class="cta" href="https://github.com/akadeepesh/oh-my-gitbash">View on GitHub</a>
+</header>
+
+<main class="wrap">
+<section>
+  <h2>Everything Git Bash is missing</h2>
+  <div class="grid">
+    <div class="card"><h3>Themes for the whole terminal</h3><p>One command themes the prompt, Windows Terminal and the Git Bash window together. Catppuccin, Tokyo Night, Gruvbox, Nord and Rosé Pine.</p></div>
+    <div class="card"><h3>Autosuggestions and syntax highlighting</h3><p>Fish-style suggestions from your history, commands coloured as you type, smart completion and shared history across tabs.</p></div>
+    <div class="card"><h3>Fuzzy history and fast jumping</h3><p><kbd>Ctrl</kbd>+<kbd>R</kbd> fuzzy search with fzf, <code>z</code> to jump to any folder, prefix search on <kbd>↑</kbd>/<kbd>↓</kbd>.</p></div>
+    <div class="card"><h3>Faster than stock Git Bash</h3><p>149 ms to a usable prompt. One process per prompt instead of three, and big-repo mode keeps huge repos snappy.</p></div>
+    <div class="card"><h3>No WSL, no admin</h3><p>Everything lives in your home folder. Nothing is written into Program Files, and Git for Windows updates don't break it.</p></div>
+    <div class="card"><h3>Safe and undoable</h3><p><code>--dry-run</code> shows every change. Backups are made first, and <code>omg uninstall</code> restores your files byte for byte.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Git Bash themes</h2>
+  <div class="themes">
+    <figure><img src="https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/themes/soft-pills/screenshot.gif" alt="soft-pills Git Bash theme, Catppuccin Mocha pills" loading="lazy"><figcaption><b>soft-pills</b>: Catppuccin Mocha pills (default)</figcaption></figure>
+    <figure><img src="https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/themes/latte/screenshot.gif" alt="latte light Git Bash theme, Catppuccin Latte" loading="lazy"><figcaption><b>latte</b>: light theme, Catppuccin Latte</figcaption></figure>
+    <figure><img src="https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/themes/pastel/screenshot.gif" alt="pastel Git Bash theme, Tokyo Night segments" loading="lazy"><figcaption><b>pastel</b>: Tokyo Night, joined segments</figcaption></figure>
+    <figure><img src="https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/themes/gruvbox-blocks/screenshot.gif" alt="gruvbox-blocks Git Bash theme" loading="lazy"><figcaption><b>gruvbox-blocks</b>: Gruvbox Dark, square blocks</figcaption></figure>
+    <figure><img src="https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/themes/nord-frost/screenshot.gif" alt="nord-frost Git Bash theme" loading="lazy"><figcaption><b>nord-frost</b>: Nord, thin separators</figcaption></figure>
+    <figure><img src="https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/themes/rose-pine/screenshot.gif" alt="rose-pine Git Bash theme" loading="lazy"><figcaption><b>rose-pine</b>: Rosé Pine, any font</figcaption></figure>
+    <figure><img src="https://raw.githubusercontent.com/akadeepesh/oh-my-gitbash/main/themes/minimal/screenshot.gif" alt="minimal Git Bash theme, no icons" loading="lazy"><figcaption><b>minimal</b>: one line, no icons, any font</figcaption></figure>
+  </div>
+  <p class="small">Switch any time: <code>omg theme set pastel</code>. Preview one first: <code>omg theme preview pastel</code>.</p>
+</section>
+
+<section>
+  <h2>The fastest Git Bash prompt</h2>
+  <table>
+    <thead><tr><th>setup</th><th class="n">ready to type</th><th class="n">prompt in a 21,887-file repo</th></tr></thead>
+    <tbody>
+      <tr><td>Git for Windows default (bash)</td><td class="n">279 ms</td><td class="n">149 ms</td></tr>
+      <tr><td>Starship (bash)</td><td class="n">473 ms</td><td class="n">507 ms</td></tr>
+      <tr><td>Oh My Posh (bash)</td><td class="n">357 ms</td><td class="n">463 ms</td></tr>
+      <tr><td>Oh My Zsh + Powerlevel10k</td><td class="n">468 ms</td><td class="n">67 ms</td></tr>
+      <tr class="us"><td>oh-my-gitbash</td><td class="n">149 ms</td><td class="n">77 ms</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Medians, measured through a real pseudo-terminal on one machine. The oh-my-gitbash big-repo figure uses big-repo mode (branch shown without status). <a href="https://github.com/akadeepesh/oh-my-gitbash/blob/main/bench/RESULTS.md">Full method and results</a>. Run <code>omg bench</code> on yours.</p>
+</section>
+
+<section>
+  <h2>Questions</h2>
+  <details><summary>Do I need WSL?</summary><p>No. Git Bash runs on MSYS2, and oh-my-gitbash installs the official MSYS2 build of zsh into your home folder. It runs on the runtime Git for Windows already ships. No Linux, no virtual machine.</p></details>
+  <details><summary>Do I need admin rights?</summary><p>No. Everything goes under your user folder. The optional Nerd Font is installed for your user only, and the installer asks first.</p></details>
+  <details><summary>Can I stay on bash?</summary><p>Yes: <code>--shell bash</code> gives you the same themes, prompt, keys and history in bash.</p></details>
+  <details><summary>Does it work in the VS Code terminal?</summary><p>Yes. VS Code's Git Bash profile reads the same <code>~/.bashrc</code>.</p></details>
+  <details><summary>How do I remove it?</summary><p><code>omg uninstall</code> removes everything and restores your original files. If you haven't edited them since, you get identical bytes back.</p></details>
+</section>
+</main>
+
+<footer class="wrap">
+  MIT licensed. <a href="https://github.com/akadeepesh/oh-my-gitbash">github.com/akadeepesh/oh-my-gitbash</a>
+</footer>
+<script>
+document.getElementById('copy').addEventListener('click',function(){
+  var b=this;navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)});
+});
+</script>
+</body>
+</html>
