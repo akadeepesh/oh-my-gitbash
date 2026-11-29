@@ -4,6 +4,8 @@
 
 oh-my-gitbash sets up Git Bash on Windows with a themed, fast prompt, zsh plugins and matching terminal colours, and puts everything back with one command if you change your mind.
 
+**[gitbash.akadeepesh.com](https://gitbash.akadeepesh.com)**: see every theme live, try the features, compare the benchmarks.
+
 ![Install, then switching themes with omg theme set](docs/demo.gif)
 
 ```bash
