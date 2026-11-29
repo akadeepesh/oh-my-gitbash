@@ -5,7 +5,7 @@
 #   - the file is backed up (lib/backup.sh) before its first change in this run
 #   - a file whose content wouldn't change is never rewritten (idempotency)
 
-OMG_VERSION=0.1.0
+OMG_VERSION=1.0.0
 OMG_HOME=${OMG_HOME:-$HOME/.oh-my-gitbash}
 OMG_DRY_RUN=${OMG_DRY_RUN:-0}
 OMG_YES=${OMG_YES:-0}

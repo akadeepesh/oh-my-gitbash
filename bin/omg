@@ -19,7 +19,7 @@ OMG_DEFAULT_THEME=soft-pills
 
 usage() {
   cat <<EOF
-oh-my-gitbash $OMG_VERSION: zsh and themes for Git Bash
+oh-my-gitbash $OMG_VERSION: themes, plugins and a fast prompt for Git Bash
 
   omg install [--shell zsh|bash] [--theme NAME] [--no-font] [--no-wt] [--dry-run] [--yes]
   omg theme list | set NAME | preview NAME | current
